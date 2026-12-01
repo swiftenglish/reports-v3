@@ -94,25 +94,142 @@
     @media(max-width:900px) { .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:800px) { .layout { grid-template-columns:1fr; } .aside { position:static; } }
     @media(max-width:480px) { .top-inner { padding:15px; } .app { padding:0 12px;margin-top:15px; } .content { padding:16px; } .form-grid,.filter-grid { grid-template-columns:1fr; } .rating-row { grid-template-columns:1fr;gap:6px; } .actions { padding:15px; } .brand { width:62px; } h1 { font-size:19px; } .stats { grid-template-columns:1fr 1fr; } }
+
+    /* Stage 3 — school-branded, responsive staff workspace */
+    :root{--surface:#fff;--line:#dce3e9;--cloud:#f5f7f9;--ink:#243447;--muted:#586778;--blue:#ecf1f6}
+    body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f4f6f8;font-size:14px}
+    .top{border-bottom:1px solid var(--line);box-shadow:none}
+    .top-inner{max-width:1360px;padding:12px 28px;gap:15px}
+    .brand{width:72px}
+    .brand-title{min-width:0}
+    h1{font-size:22px;letter-spacing:-.65px;font-weight:740;line-height:1.15}
+    .subtitle{font-size:12px;margin:5px 0 0}
+    .header-meta{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+    .app{max-width:1360px;margin:18px auto 36px;padding:0 28px}
+    .environment-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-left:3px solid #b68b3d;background:#f9f4e8;padding:9px 13px;margin:0 0 18px;font-size:12px;color:#684c1a}
+    .environment-note strong{font-size:10px;letter-spacing:.07em}
+    .card{border-radius:8px;box-shadow:none}
+    .bar{background:white;color:var(--navy);font-size:18px;letter-spacing:-.35px;padding:18px 22px 14px;border-bottom:1px solid var(--line);font-weight:730}
+    .bar .bar-sub{display:block;color:var(--muted);font-size:12px;font-weight:400;opacity:1;letter-spacing:0;margin:3px 0 0}
+    .content,.register-card .content{padding:20px 22px 22px}
+    #login{max-width:410px;margin:6vh auto 8vh}
+    #login .bar{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:0;padding:24px 28px 0}
+    #login .content{padding:12px 28px 28px}
+    #login h2{font-size:24px;letter-spacing:-.5px;line-height:1.25}
+    #login .note{font-size:13px;margin:10px 0 20px}
+    #login .google-signin{display:flex;justify-content:center;align-items:center;gap:12px;min-height:48px;color:#233347;border-color:#bbc9d7;margin:4px 0 0;font-size:14px}
+    #login .google-signin:hover:not(:disabled){background:#f3f6fa;filter:none}
+    .fallback-access{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+    .fallback-access summary{font-size:13px;color:var(--navy);cursor:pointer}
+    .fallback-access .field{margin-top:16px}
+    .login-privacy{font-size:11px;color:var(--muted);margin:22px 0 0}
+    .tabs{gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;padding:0 0 8px;align-items:center}
+    .tab{border:0;border-bottom:3px solid transparent;border-radius:5px 5px 0 0;background:transparent;color:var(--muted);font-size:13px;padding:12px 15px}
+    .tab.active{background:#e8eef5;color:var(--navy);border-color:var(--navy)}
+    .tab:hover:not(:disabled){background:#edf1f5;color:var(--navy);filter:none}
+    #staffIdentity{font-size:12px;max-width:250px;overflow-wrap:anywhere}
+    #logoutButton{padding:9px 13px}
+    .layout{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+    .aside{top:12px;padding:20px}
+    .kicker{color:var(--muted);font-size:10px;letter-spacing:.1em}
+    .aside h3{font-size:18px;letter-spacing:-.3px}
+    .form-grid{gap:14px 18px}
+    label{font-size:12px;color:#34465a}
+    input,select,textarea{font:inherit;font-size:13px;color:var(--ink);border:1px solid #bdcbd7;border-radius:5px;background:#fff}
+    input,select{min-height:40px;padding:8px 11px}
+    input[readonly]{background:#f3f5f7;color:#526174}
+    textarea{resize:vertical;max-width:100%}
+    input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #457caa;outline-offset:2px}
+    button{border-radius:5px;min-height:39px;padding:9px 14px;font-size:13px;transition:background .12s}
+    button:hover:not(:disabled){filter:none;background:var(--navy2)}
+    button.secondary:hover:not(:disabled){background:#eef3f8;color:var(--navy)}
+    .note{font-size:12px;line-height:1.5}
+    .section{border-bottom:1px solid var(--line);margin:22px 0 8px;padding:0 0 10px}
+    .section h2{font-size:15px;font-weight:700}
+    .section small{font-size:12px;font-variant-numeric:tabular-nums}
+    .grades{gap:0}
+    .rating-row{padding:7px 0;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+    .rating-row label{font-size:13px;font-weight:550}
+    .rating-row select{min-height:37px}
+    .rating-row select:not(.unset){background:#f1f6fa;border-color:#aabed2}
+    .assessment-tools{margin:22px 0 12px;border:1px solid var(--line);border-radius:6px;padding:14px;background:#f8fafc}
+    .assessment-tools strong{font-size:13px;color:var(--navy)}
+    .assessment-tools p{margin:4px 0 10px}
+    .quick-fields{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+    #quickStatus{margin:8px 0 0;min-height:0}
+    #quickStatus:empty{display:none}
+    .actions{padding:14px 22px;background:#f9fafb}
+    .actions #busyStatus{flex-basis:100%}
+    .legend{border:1px solid var(--line);background:#fafbfc;margin-top:18px;font-size:12px}
+    .progress .fill{background:var(--navy)}
+    .preview-action{width:100%;margin:12px 0 0}
+    #pdfPreview{width:min(980px,94vw);height:min(850px,90vh);padding:0;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:white;overflow:hidden}
+    #pdfPreview:not([open]){display:none}
+    #pdfPreview[open]{display:flex;flex-direction:column}
+    #pdfPreview::backdrop{background:rgba(13,25,43,.62)}
+    .preview-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+    .preview-header h2{font-size:17px;margin:0;color:var(--navy)}
+    .preview-header p{margin:4px 0 0;overflow-wrap:anywhere}
+    #previewFrame{border:0;display:block;flex:1;min-height:0;width:100%;background:#eef1f4}
+    .preview-help{padding:10px 20px;margin:0}
+    .stats{gap:12px}
+    .stat{background:#fff;border-radius:6px;padding:15px 18px}
+    .stat .n{font-size:28px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+    th{background:#eef2f6}
+    td,th{font-size:12px;padding:10px 12px}
+    .table-wrap{border:1px solid var(--line);border-radius:5px}
+    #directoryView h2{font-size:16px;color:var(--navy);letter-spacing:-.25px}
+    #directoryView .content>.form-grid{max-width:620px}
+    #dMetrics>div{background:white!important;padding:16px!important;border-radius:6px!important}
+    #dMetrics>div>strong{font-variant-numeric:tabular-nums}
+    #dMetrics small{font-size:12px;color:var(--muted)}
+    #dCoverage{padding:10px 12px;background:#f4f6f8;border-left:3px solid #879bb0}
+    #dLoad,#dNew,#dStaffLoad{margin:12px 0}
+    .directory-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:8px;align-items:start}
+    .directory-pane{border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+    .directory-pane>h2:first-child{margin:0 0 14px!important}
+    .directory-pane .form-grid{grid-template-columns:1fr}
+    .directory-pane #dNew{margin:0 0 14px}
+    #dNames{margin-top:4px}
+    @media(max-width:900px){.directory-grid{grid-template-columns:1fr}.directory-pane{padding:14px}}
+    #dStudents>div,#dStaffRows>div{padding:12px 0!important}
+    #dStudents>div>div:first-child,#dStaffRows>div>div:first-child{min-width:0;overflow-wrap:anywhere}
+    #dHistory:not(:empty){border:1px solid var(--line);padding:14px;margin-top:12px;border-radius:6px}
+    #dHistory h3{font-size:14px;margin:0;color:var(--navy)}
+    footer{margin-top:24px}
+    @media(min-width:1050px){
+      #workspace{grid-template-columns:220px minmax(0,1fr);column-gap:22px;align-items:start}
+      #workspace[style*="display: block"]{display:grid!important}
+      .tabs{grid-column:1;grid-row:1;position:sticky;top:15px;flex-direction:column;align-items:stretch;background:transparent;border-bottom:0;border-right:1px solid var(--line);padding:4px 16px 12px 0;margin:0;gap:4px}
+      .tab{text-align:left;border-bottom:0;border-left:3px solid transparent;border-radius:0 5px 5px 0;padding:12px 10px;min-height:46px}
+      #staffIdentity{margin:22px 0 8px!important;align-self:stretch!important;padding:12px 10px 0;border-top:1px solid var(--line)}
+      #logoutButton{text-align:left;margin:0 0 0 10px}
+      #createView,#registerView,#directoryView{grid-column:2;grid-row:1;min-width:0}
+    }
+    @media(max-width:1250px) and (min-width:1050px){#workspace{grid-template-columns:190px minmax(0,1fr);gap:16px}.layout{grid-template-columns:minmax(0,1fr) 245px;gap:14px}.content{padding:18px}.quick-fields{grid-template-columns:1fr 1fr}.quick-fields button{grid-column:1/-1}}
+    @media(max-width:1049px){.layout{grid-template-columns:minmax(0,1fr) 260px}.header-meta{display:none}.app{padding:0 20px}}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.aside{position:static}.tabs{gap:3px}#staffIdentity{flex:1 1 100%;margin:6px 0!important;order:4;max-width:none}.tab{padding:10px}.app{padding:0 15px}.content,.register-card .content{padding:18px}.quick-fields{grid-template-columns:1fr 1fr}.quick-fields button{grid-column:1/-1}.top-inner{padding:12px 16px}}
+    @media(max-width:480px){.brand{width:58px}h1{font-size:18px}.subtitle{font-size:11px}.app{margin-top:12px;padding:0 10px}.bar{padding:14px 16px;font-size:17px}.content,.register-card .content{padding:16px}.quick-fields,.form-grid,.filter-grid,.rating-row{grid-template-columns:1fr}.rating-row{gap:5px;padding:9px 0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}.tab{font-size:12px;min-height:40px;padding:8px}.actions{padding:12px 16px}.actions button{flex:1 1 auto}.preview-header{padding:12px;flex-wrap:wrap}.preview-help{padding:10px 12px}#pdfPreview{width:96vw;height:90vh}.environment-note{gap:5px}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
   <header class="top"><div class="top-inner">
     <img class="brand" src="logo.png" alt="Swift English School">
-    <div><h1>Winter Progress Reports</h1><p class="subtitle">Swift English School · Teacher reporting portal</p></div>
+    <div class="brand-title"><h1>Swift English Reports</h1><p class="subtitle">Staff portal / Progress reporting</p></div><div class="header-meta">Staff reporting workspace</div>
   </div></header>
   <main class="app">
-    <div role="status" style="background:#fff3dc;color:#704b11;border:1px solid #e8cb92;padding:12px 16px;margin-bottom:16px;border-radius:6px;font-size:13px;font-weight:700">DEVELOPMENT v3 — TEST DATA ONLY. Do not enter production credentials or real student details.</div>
+    <div role="status" class="environment-note"><strong>TEST ENVIRONMENT</strong><span>Development v3 · Use fictitious students and test credentials only.</span></div>
     <div id="login" class="card">
-      <div class="bar">STAFF ACCESS</div>
+      <div class="bar">Staff access</div>
       <div class="content">
         <h2>Welcome to Swift English</h2>
-        <p class="note">Sign in with an authorised personal Gmail account, or use your individual staff access code. Reports are saved centrally to the school’s configured Google Drive folder.</p>
+        <p class="note">Sign in with your authorised Google account to access the staff reporting portal.</p>
         <div id="loginError" class="alert" role="alert"></div>
-        <button type="button" class="secondary" id="googleLoginButton" style="width:100%;margin:12px 0">Continue with Google</button>
-        <p class="note" style="text-align:center;margin:10px 0 16px">Or use your individual access code</p>
+        <button type="button" class="secondary google-signin" id="googleLoginButton"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.91 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.76 7.18l7.73 6C44.42 38.05 46.98 31.9 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59a14.41 14.41 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+        <details class="fallback-access" id="fallbackAccess"><summary>Use an individual access code instead</summary>
         <div class="field"><label for="accessCode">Individual staff access code</label><input id="accessCode" type="password" autocomplete="current-password" placeholder="Enter your individual code"></div>
-        <button type="button" id="loginButton">Open reporting portal</button>
+        <button type="button" id="loginButton">Open reporting portal</button></details><p class="login-privacy">Authorised school staff only. Student reports are confidential.</p>
       </div>
     </div>
 
@@ -127,7 +244,7 @@
 
       <div id="createView" class="layout">
         <section class="card" aria-label="Progress report form">
-          <div class="bar">PROGRESS REPORT DETAILS</div>
+          <div class="bar">Create progress report <span class="bar-sub">Student details &amp; assessment</span></div>
           <div class="content">
             <div id="notice" class="alert" role="alert"></div>
             <div class="form-grid">
@@ -138,9 +255,9 @@
               <div class="field"><label for="group">Group / Days <span class="req">*</span></label><input id="group" maxlength="80" placeholder="e.g. C1 Monday Wednesday" required></div>
               <div class="field"><label for="period">Reporting period <span class="req">*</span></label><input id="period" maxlength="70" value="Winter term" required></div>
             </div>
-            <div class="section"><h2>Student Engagement</h2><small>5 assessments</small></div>
+            <div class="assessment-tools"><div><strong>Quick assessment</strong><p class="note">Apply a rating to unanswered fields only. Review each assessment before saving.</p></div><div class="quick-fields"><div class="field"><label for="quickRating">Rating</label><select id="quickRating"><option value="">Choose rating</option></select></div><div class="field"><label for="quickScope">Apply to</label><select id="quickScope"><option value="all">All assessments</option><option value="engagement">Student engagement</option><option value="language">Language development</option></select></div><button type="button" class="secondary" id="quickApply">Fill unanswered</button></div><p id="quickStatus" class="note" role="status" aria-live="polite"></p></div><div class="section"><h2>Student Engagement</h2><small id="engagementCount">0 of 5</small></div>
             <div id="engagement" class="grades"></div>
-            <div class="section"><h2>Language Development</h2><small>5 assessments</small></div>
+            <div class="section"><h2>Language Development</h2><small id="languageCount">0 of 5</small></div>
             <div id="language" class="grades"></div>
             <details class="legend"><summary>Assessment guidance · Guía de evaluación</summary>
               <p><strong>Exceeding Expectations:</strong> Supera las expectativas · El progreso es superior al esperado.</p>
@@ -164,13 +281,13 @@
           <div class="info"><div class="label">Student</div><div class="value" id="summaryStudent">Not entered</div></div>
           <div class="info"><div class="label">Level &amp; date</div><div class="value" id="summaryDetails">C1 · 18/12/2026</div></div>
           <div class="info"><div class="label">Group / Days</div><div class="value" id="summaryGroup">Not entered</div></div>
-          <div class="info"><div class="label">Assessments completed</div><div class="value" id="summaryCount">0 of 10</div><div class="progress"><div class="fill" id="progressFill"></div></div></div>
+          <div class="info"><div class="label">Assessments completed</div><div class="value" id="summaryCount">0 of 10</div><div class="progress" id="assessmentProgress" role="progressbar" aria-label="Assessments completed" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><div class="fill" id="progressFill"></div></div></div>
           <div class="info"><div class="label">Google Drive destination</div><div class="value" id="folderName">Loading...</div></div>
           <div id="result" class="success" role="status">
             <strong id="resultHeading">PDF saved</strong>
             <div class="note" id="savedName"></div>
             <div id="savedWarning" class="warning"></div>
-            <a id="downloadLink" class="download" download>Download PDF</a>
+            <button type="button" class="secondary preview-action" id="previewButton">Preview saved PDF</button><a id="downloadLink" class="download" download>Download PDF</a>
             <a id="driveLink" class="textlink" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
             <button class="secondary" type="button" id="revisionButton" style="margin-top:12px;width:100%">Save a revised PDF</button>
           </div>
@@ -179,9 +296,9 @@
       </div>
 
       <section id="registerView" class="card register-card" style="display:none" aria-label="Completed report register">
-        <div class="bar">COMPLETED REPORT REGISTER</div>
+        <div class="bar">Report register <span class="bar-sub">Completed reports</span></div>
         <div class="content">
-          <p class="note">Search reports generated with this version of the WebApp. Open any PDF in the school's Drive folder.</p>
+          <p class="note">Search completed reports available to your account. Open saved PDFs in Google Drive.</p>
           <div id="registerNotice" class="alert" role="alert"></div>
           <div class="stats">
             <div class="stat"><div class="n" id="statTotal">0</div><div class="label">Reports generated</div></div>
@@ -208,7 +325,7 @@
           <div class="register-footer"><span id="listCount" class="note">No results loaded.</span><span class="pill">Completed reports only</span></div>
         </div>
       </section>
-      <section id="directoryView" class="card" style="display:none" aria-label="Class lists and report completion"></section>
+      <section id="directoryView" class="card" style="display:none" aria-label="Class lists and report completion"></section><dialog id="pdfPreview" aria-labelledby="previewHeading"><div class="preview-header"><div><h2 id="previewHeading">Report preview</h2><p class="note" id="previewFilename"></p></div><button type="button" class="secondary" id="previewClose">Close preview</button></div><iframe id="previewFrame" title="Saved report PDF"></iframe><p class="preview-help note">If your browser cannot display the PDF, close this preview and use Download PDF.</p></dialog>
     </div>
     <footer>Swift English School · Internal staff use · Student reports are confidential</footer>
   </main>
@@ -283,9 +400,26 @@
         return 'report-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
       }
       function revokePdf() {
+        closePreview();
         if (pdfUrl) URL.revokeObjectURL(pdfUrl);
         pdfUrl = null;
         $('downloadLink').removeAttribute('href');
+      }
+      function closePreview() {
+        const dialog=$('pdfPreview');
+        if(dialog.open && typeof dialog.close==='function')dialog.close();
+        $('previewFrame').removeAttribute('src');
+        $('previewFilename').textContent='';
+      }
+      function openPreview() {
+        checkExpiry();
+        if(busy||signingOut||!accessCode||!pdfUrl)return;
+        const dialog=$('pdfPreview');
+        if(typeof dialog.showModal!=='function'){message('notice','PDF preview is not supported in this browser. Use Download PDF instead.');return;}
+        if(dialog.open)return;
+        $('previewFilename').textContent=$('savedName').textContent;
+        $('previewFrame').src=pdfUrl;
+        try{dialog.showModal();}catch(_){closePreview();message('notice','PDF preview could not open. Use Download PDF instead.');}
       }
       function clearOutput() {
         revokePdf();
@@ -303,7 +437,17 @@
       }
       function setBusy(flag) {
         busy = flag;
-        document.querySelectorAll('#workspace input,#workspace select,#workspace button').forEach(node => { node.disabled = flag && node.id !== 'logoutButton'; });
+        document.querySelectorAll('#createView input,#createView select,#createView button,.tabs button').forEach(node => { node.disabled = flag && node.id !== 'logoutButton'; });
+      }
+      function applyQuickAssessment() {
+        checkExpiry();if(busy||signingOut||!config||!accessCode)return;
+        const descriptor=value('quickRating'),scope=value('quickScope');
+        if(!config.descriptors.includes(descriptor)){$('quickStatus').textContent='Choose a rating first.';return;}
+        const items=scope==='engagement'?config.engagement:scope==='language'?config.language:allAssessments();
+        const unanswered=items.map(item=>$('grade-'+item.key)).filter(select=>!select.value);
+        if(!unanswered.length){$('quickStatus').textContent='No unanswered assessments in this selection.';return;}
+        unanswered.forEach(select=>{select.value=descriptor;select.classList.remove('unset');});
+        onEdit();$('quickStatus').textContent=unanswered.length+' unanswered assessment(s) filled. Existing ratings were kept.';
       }
       function makeDropdown(item) {
         const row = document.createElement('div'); row.className = 'rating-row';
@@ -320,6 +464,8 @@
       function initializeForm() {
         ['engagement','language','level'].forEach(id => $(id).replaceChildren());
         $('period').value = 'Winter term';
+        $('quickRating').replaceChildren(new Option('Choose rating',''),...config.descriptors.map(d=>new Option(d,d)));
+        $('quickScope').value='all';$('quickStatus').textContent='';
         config.engagement.forEach(item => $('engagement').appendChild(makeDropdown(item)));
         config.language.forEach(item => $('language').appendChild(makeDropdown(item)));
         config.levels.forEach(level => {
@@ -363,6 +509,9 @@
         $('summaryDetails').textContent = `${value('level')} · ${fmt(value('date'))}`;
         $('summaryGroup').textContent = value('group') || 'Not entered';
         $('summaryCount').textContent = `${done} of 10`;
+        $('engagementCount').textContent=config.engagement.filter(item=>value('grade-'+item.key)).length+' of '+config.engagement.length;
+        $('languageCount').textContent=config.language.filter(item=>value('grade-'+item.key)).length+' of '+config.language.length;
+        $('assessmentProgress').setAttribute('aria-valuenow',String(done));
         $('progressFill').style.width = `${done * 10}%`;
         $('readyStatus').textContent = validateClient(collectReport()) ? 'Complete the form' : 'Ready to generate';
       }
@@ -399,7 +548,9 @@
         signingOut = false;
         $('loginButton').disabled = false;
         message('loginError', reason || '');
-        $('accessCode').focus();
+        $('fallbackAccess').open=false;
+        $('quickStatus').textContent='';
+        $('googleLoginButton').focus();
       }
       function checkExpiry() { if (accessCode && Date.now() >= expiresAt) signOut('Session expired. Sign in again.'); }
       window.addEventListener('focus', checkExpiry);
@@ -470,6 +621,7 @@
           $('revisionButton').style.display = created.alreadyExists ? 'block' : 'none';
           message('savedWarning', created.warning || (created.alreadyExists ? 'A report already exists for this student, group, date and period. To save corrections, choose “Save a revised PDF”.' : ''));
           $('result').style.display = 'block';
+          try{if(window.matchMedia('(max-width: 800px)').matches)$('result').scrollIntoView({block:'nearest'});}catch(_){}
           $('busyStatus').textContent = created.alreadyExists ? 'Showing the existing PDF.' : 'Saved successfully.';
           if (!created.alreadyExists) {
             deleteDraft();
@@ -496,6 +648,7 @@
         submissionId = null;
         revisionRequested = false;
         clearOutput();
+        $('quickStatus').textContent='';
         message('notice', '');
         $('busyStatus').textContent = 'Ready for the next student.';
         saveDraft();
@@ -517,6 +670,7 @@
         clearOutput();
         message('notice', '');
         $('busyStatus').textContent = 'All ten assessments are required.';
+        $('quickRating').value='';$('quickScope').value='all';$('quickStatus').textContent='';
         deleteDraft();
         $('rememberDraft').checked = false;
         updateSummary();
@@ -655,6 +809,10 @@
       $('createTab').addEventListener('click', () => setView('create'));
       $('registerTab').addEventListener('click', () => setView('register'));
       $('directoryTab').addEventListener('click', () => setView('directory'));
+      $('quickApply').addEventListener('click',applyQuickAssessment);
+      $('previewButton').addEventListener('click',openPreview);
+      $('previewClose').addEventListener('click',closePreview);
+      $('pdfPreview').addEventListener('close',()=>{if(!$('pdfPreview').open){$('previewFrame').removeAttribute('src');$('previewFilename').textContent='';}});
       $('generateButton').addEventListener('click', () => generate(false));
       $('revisionButton').addEventListener('click', () => generate(true));
       $('nextButton').addEventListener('click', nextStudent);
