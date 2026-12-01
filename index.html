@@ -120,6 +120,7 @@
       <nav class="tabs" aria-label="Report sections">
         <button type="button" id="createTab" class="tab active" aria-current="page">Create Report</button>
         <button type="button" id="registerTab" class="tab">Report Register</button>
+        <button type="button" id="directoryTab" class="tab" style="display:none">Class Lists &amp; Completion</button>
         <span id="staffIdentity" class="note" style="margin-left:auto;align-self:center"></span>
         <button type="button" id="logoutButton" class="secondary">Sign out</button>
       </nav>
@@ -207,9 +208,11 @@
           <div class="register-footer"><span id="listCount" class="note">No results loaded.</span><span class="pill">Completed reports only</span></div>
         </div>
       </section>
+      <section id="directoryView" class="card" style="display:none" aria-label="Class lists and report completion"></section>
     </div>
     <footer>Swift English School · Internal staff use · Student reports are confidential</footer>
   </main>
+  <script src="directory.js"></script>
   <script>
     (function () {
       'use strict';
@@ -243,7 +246,12 @@
           authenticateGoogle: () => ({ action: 'authenticateGoogle', code: args[0], verifier: args[1], nonce: args[2] }),
           listReports: () => ({ action: 'listReports', sessionToken: args[0], filters: args[1] || {} }),
           generateReport: () => ({ action: 'generateReport', report: args[0], sessionToken: args[1], options: args[2] || {} }),
-          logout: () => ({ action: 'logout', sessionToken: args[0] })
+          logout: () => ({ action: 'logout', sessionToken: args[0] }),
+          getDirectory: () => ({ action:'getDirectory', sessionToken:args[0], context:args[1] }),
+          saveRoster: () => ({ action:'saveRoster', sessionToken:args[0], roster:args[1] }),
+          directoryHistory: () => ({ action:'directoryHistory', sessionToken:args[0], student:args[1] }),
+          listDirectoryStaff: () => ({ action:'listDirectoryStaff', sessionToken:args[0] }),
+          saveDirectoryStaff: () => ({ action:'saveDirectoryStaff', sessionToken:args[0], staff:args[1] })
         };
         if (!Object.prototype.hasOwnProperty.call(actions, functionName)) {
           throw new Error('Unsupported server operation.');
@@ -367,6 +375,8 @@
         signingOut = true;
         const token = accessCode;
         accessCode = ''; config = null; expiresAt = 0; clearTimeout(expiryTimer);
+        if(classDirectory)classDirectory.clear();
+        $('directoryTab').style.display='none';
         clearOutput(); deleteDraft();
         document.querySelectorAll('#workspace input, #workspace select').forEach(el => { el.value = ''; });
         $('registerRows').replaceChildren();
@@ -415,6 +425,7 @@
           $('teacher').readOnly = config.role === 'teacher';
           updateSummary();
           $('login').style.display = 'none'; $('workspace').style.display = 'block';
+          $('directoryTab').style.display = classDirectory && config.directoryVersion === 1 ? '' : 'none';
         } catch (error) {
           if (accessCode) { await signOut(error.message || String(error)); }
           else { config = null; message('loginError', error.message || String(error)); }
@@ -513,14 +524,17 @@
       }
       function setView(which) {
         if (busy) return;
-        const register = which === 'register';
-        $('createView').style.display = register ? 'none' : 'grid';
+        const register = which === 'register', directory = which === 'directory' && classDirectory && config && config.directoryVersion === 1;
+        const create = !register && !directory;
+        $('createView').style.display = create ? 'grid' : 'none';
         $('registerView').style.display = register ? 'block' : 'none';
-        $('createTab').classList.toggle('active', !register);
-        $('registerTab').classList.toggle('active', register);
-        $('createTab').setAttribute('aria-current', register ? 'false' : 'page');
-        $('registerTab').setAttribute('aria-current', register ? 'page' : 'false');
+        $('directoryView').style.display = directory ? 'block' : 'none';
+        [['createTab',create],['registerTab',register],['directoryTab',!!directory]].forEach(([id,active])=>{
+          $(id).classList.toggle('active',active);
+          $(id).setAttribute('aria-current',active?'page':'false');
+        });
         if (register && !registerOpened) loadRegister();
+        if(directory)classDirectory.open();
       }
       function populateFilter(id, items, label) {
         const control = $(id);
@@ -640,6 +654,7 @@
       $('accessCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
       $('createTab').addEventListener('click', () => setView('create'));
       $('registerTab').addEventListener('click', () => setView('register'));
+      $('directoryTab').addEventListener('click', () => setView('directory'));
       $('generateButton').addEventListener('click', () => generate(false));
       $('revisionButton').addEventListener('click', () => generate(true));
       $('nextButton').addEventListener('click', nextStudent);
@@ -651,6 +666,21 @@
         loadRegister();
       });
       $('filterSearch').addEventListener('keydown', e => { if (e.key === 'Enter') loadRegister(); });
+      const classDirectory = typeof window.createClassDirectory==='function' ? window.createClassDirectory({
+        getConfig:()=>config,
+        getReportContext:()=>({period:value('period'),date:value('date')}),
+        call:(action,...args)=>{checkExpiry();if(!accessCode||signingOut)throw new Error('Session expired or revoked. Sign in again.');return callServer(action,accessCode,...args);},
+        expired:expired,
+        signOut:()=>signOut('Session expired. Sign in again.'),
+        useStudent:data=>{
+          if(busy||signingOut||!config)return;
+          if((value('student')||allAssessments().some(item=>value('grade-'+item.key)))&&$('result').style.display!=='block'&&!confirm('Replace this report form? Unsaved entries will be lost.'))return;
+          ['student','teacher','group','level','period','date'].forEach(id=>{$(id).value=data[id];});
+          if(config.role==='teacher')$('teacher').value=config.staffName;
+          allAssessments().forEach(item=>{const select=$('grade-'+item.key);select.value='';select.classList.add('unset');});
+          onEdit();setView('create');$('student').focus();
+        }
+      }):null;
       window.addEventListener('beforeunload', revokePdf);
       finishGoogle().catch(()=>message('loginError','Google sign-in failed. Please start again.'));
     })();
