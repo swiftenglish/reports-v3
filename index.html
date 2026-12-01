@@ -195,6 +195,12 @@
     #directoryView label:has(> #dConfirmed){line-height:21px;cursor:pointer}
     #dNames{margin-top:4px}
     @media(max-width:900px){.directory-grid{grid-template-columns:1fr}.directory-pane{padding:14px}}
+    /* Keep staff directory controls and form actions visually separated. */
+    #dStaffPanel>.form-grid{margin-top:16px;align-items:start}
+    #dStaffPanel #dStaffAdd{margin-top:14px}
+    #dStaffPanel #dStaffLoad{margin-bottom:4px}
+    #dStaffRows:not(:empty){margin:12px 0 18px}
+    @media(max-width:480px){#dStaffPanel #dStaffAdd{width:100%}}
     #dStudents>div,#dStaffRows>div{padding:12px 0!important}
     #dStudents>div>div:first-child,#dStaffRows>div>div:first-child{min-width:0;overflow-wrap:anywhere}
     #dHistory:not(:empty){border:1px solid var(--line);padding:14px;margin-top:12px;border-radius:6px}
