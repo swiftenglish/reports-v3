@@ -268,7 +268,7 @@
             <div id="engagement" class="grades"></div>
             <div class="section"><h2>Language Development</h2><small id="languageCount">0 of 5</small></div>
             <div id="language" class="grades"></div>
-            <details class="legend"><summary>Assessment guidance · Guía de evaluación</summary>
+            <details class="legend" id="assessmentGuide"><summary>Assessment guidance · Guía de evaluación</summary>
               <p><strong>Exceeding Expectations:</strong> Supera las expectativas · El progreso es superior al esperado.</p>
               <p><strong>Meeting Expectations:</strong> Cumple las expectativas · Avanza al ritmo previsto.</p>
               <p><strong>Working Towards Expectations:</strong> En proceso de alcanzar las expectativas · Necesita más práctica o apoyo.</p>
@@ -458,13 +458,36 @@
         unanswered.forEach(select=>{select.value=descriptor;select.classList.remove('unset');});
         onEdit();$('quickStatus').textContent=unanswered.length+' unanswered assessment(s) filled. Existing ratings were kept.';
       }
+      function gradeLabel(descriptor) {
+        const grade = Array.isArray(config.assessmentScale) && config.assessmentScale.find(g => g.value === descriptor);
+        return grade ? grade.value + ' · ' + grade.spanish + ' (' + grade.code + ')' + (grade.code === 'NE' ? '' : ' · ' + grade.range) : descriptor;
+      }
+      const originalAssessmentGuide = $('assessmentGuide').cloneNode(true);
+      function renderAssessmentGuide() {
+        const guide = $('assessmentGuide');
+        guide.querySelectorAll('p').forEach(p => p.remove());
+        if (!Array.isArray(config.assessmentScale)) {
+          originalAssessmentGuide.querySelectorAll('p').forEach(p => guide.appendChild(p.cloneNode(true)));
+          return;
+        }
+        config.assessmentScale.forEach(grade => {
+          const p = document.createElement('p');
+          const title = document.createElement('strong');
+          title.textContent = gradeLabel(grade.value) + ': ';
+          p.append(title, document.createTextNode(grade.description));
+          guide.appendChild(p);
+        });
+        const note = document.createElement('p');
+        note.textContent = 'Rangos orientativos: no son notas de examen ni se calcula una media. No evaluado (NE) no tiene nota.';
+        guide.appendChild(note);
+      }
       function makeDropdown(item) {
         const row = document.createElement('div'); row.className = 'rating-row';
         const label = document.createElement('label'); label.textContent = item.label; label.htmlFor = 'grade-' + item.key;
         const select = document.createElement('select'); select.id = 'grade-' + item.key; select.className = 'unset';
         const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Select assessment'; select.appendChild(placeholder);
         config.descriptors.forEach(descriptor => {
-          const opt = document.createElement('option'); opt.value = descriptor; opt.textContent = descriptor; select.appendChild(opt);
+          const opt = document.createElement('option'); opt.value = descriptor; opt.textContent = gradeLabel(descriptor); select.appendChild(opt);
         });
         select.addEventListener('change', () => { select.classList.toggle('unset', !select.value); onEdit(); });
         row.append(label, select);
@@ -473,7 +496,8 @@
       function initializeForm() {
         ['engagement','language','level'].forEach(id => $(id).replaceChildren());
         $('period').value = 'Winter term';
-        $('quickRating').replaceChildren(new Option('Choose rating',''),...config.descriptors.map(d=>new Option(d,d)));
+        renderAssessmentGuide();
+        $('quickRating').replaceChildren(new Option('Choose rating',''),...config.descriptors.map(d=>new Option(gradeLabel(d),d)));
         $('quickScope').value='all';$('quickStatus').textContent='';
         config.engagement.forEach(item => $('engagement').appendChild(makeDropdown(item)));
         config.language.forEach(item => $('language').appendChild(makeDropdown(item)));
@@ -509,7 +533,7 @@
         if (!report.date) return 'Please select a report date.';
         if (!report.period) return 'Please enter the reporting period.';
         const missing = allAssessments().find(item => !report.assessments[item.key]);
-        if (missing) return `Please select an assessment for ${missing.label}. Choose “Not Yet Assessed” if necessary.`;
+        if (missing) return `Please select an assessment for ${missing.label}. Choose the not-assessed option if necessary.`;
         return '';
       }
       function updateSummary() {
