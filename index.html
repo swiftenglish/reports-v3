@@ -190,6 +190,9 @@
     .directory-pane>h2:first-child{margin:0 0 14px!important}
     .directory-pane .form-grid{grid-template-columns:1fr}
     .directory-pane #dNew{margin:0 0 14px}
+    /* Native confirmation checkbox must not inherit text-field dimensions. */
+    #directoryView #dConfirmed{appearance:auto;-webkit-appearance:checkbox;width:17px;min-width:17px;height:17px;min-height:17px;padding:0;flex:0 0 17px;margin:2px 0 0;accent-color:var(--navy);cursor:pointer}
+    #directoryView label:has(> #dConfirmed){line-height:21px;cursor:pointer}
     #dNames{margin-top:4px}
     @media(max-width:900px){.directory-grid{grid-template-columns:1fr}.directory-pane{padding:14px}}
     #dStudents>div,#dStaffRows>div{padding:12px 0!important}
