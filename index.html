@@ -666,7 +666,8 @@
         loadRegister();
       });
       $('filterSearch').addEventListener('keydown', e => { if (e.key === 'Enter') loadRegister(); });
-      const classDirectory = typeof window.createClassDirectory==='function' ? window.createClassDirectory({
+      let classDirectory = null;
+      try { if(typeof window.createClassDirectory==='function') classDirectory = window.createClassDirectory({
         getConfig:()=>config,
         getReportContext:()=>({period:value('period'),date:value('date')}),
         call:(action,...args)=>{checkExpiry();if(!accessCode||signingOut)throw new Error('Session expired or revoked. Sign in again.');return callServer(action,accessCode,...args);},
@@ -680,7 +681,7 @@
           allAssessments().forEach(item=>{const select=$('grade-'+item.key);select.value='';select.classList.add('unset');});
           onEdit();setView('create');$('student').focus();
         }
-      }):null;
+      }); } catch (_) { classDirectory=null; /* Keep report generation and login available if optional UI cannot initialise. */ }
       window.addEventListener('beforeunload', revokePdf);
       finishGoogle().catch(()=>message('loginError','Google sign-in failed. Please start again.'));
     })();
