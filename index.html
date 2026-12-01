@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>Swift English | Winter Progress Reports v3 — Development</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --navy:#162D59;--navy2:#233F6D;--red:#B74B3D;--ink:#263649;--muted:#607184;--line:#DDE6EC;--cloud:#F5F8FA;--blue:#E9F2F7;--green:#27644D; }
+    * { box-sizing:border-box; }
+    body { margin:0;color:var(--ink);font-family:Arial,Helvetica,sans-serif;background:#F3F6F9;line-height:1.45; }
+    .top { border-bottom:3px solid var(--red);background:white; }
+    .top-inner { max-width:1120px;padding:17px 25px;margin:auto;display:flex;align-items:center;gap:18px; }
+    .brand { width:86px;height:auto;display:block; }
+    h1 { margin:0;color:var(--navy);font-size:24px;letter-spacing:-.5px; }
+    .subtitle { color:var(--muted);margin:3px 0 0;font-size:13px; }
+    .app { max-width:1120px;margin:22px auto 45px;padding:0 25px; }
+    .layout { display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:22px;align-items:start; }
+    .card { background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 18px rgba(15,36,68,.04); }
+    .content { padding:23px 26px 26px; }
+    .bar { background:var(--navy);color:white;padding:13px 25px;font-size:15px;letter-spacing:.02em;font-weight:700; }
+    .bar span { font-size:11px;opacity:.7;margin-right:10px;letter-spacing:.13em; }
+    .tabs { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:17px; }
+    .tab { background:white;color:var(--navy);border:1px solid #C8D5DF; }
+    .tab.active { background:var(--navy);color:white;border-color:var(--navy); }
+    .section { margin:24px 0 15px;padding-bottom:8px;border-bottom:2px solid var(--blue);display:flex;align-items:center;justify-content:space-between;gap:12px; }
+    .section h2 { margin:0;font-size:15px;color:var(--navy); }
+    .section small { color:var(--muted);font-size:11px; }
+    .form-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
+    .field { display:flex;flex-direction:column;gap:5px; }
+    label { font-size:12px;color:var(--navy2);font-weight:700; }
+    .req { color:var(--red); }
+    input,select { width:100%;min-height:42px;border:1px solid #C9D6E1;background:white;border-radius:7px;padding:9px 11px;color:var(--ink);font-family:inherit;font-size:13px; }
+    input:focus,select:focus,button:focus-visible,a:focus-visible { outline:3px solid #C6DFF3;outline-offset:1px; }
+    input::placeholder { color:#94A2AF; }
+    .grades { display:grid;gap:9px; }
+    .rating-row { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:15px;padding:8px 0;border-bottom:1px solid #ECF0F4; }
+    .rating-row:last-child { border:0; }
+    .rating-row label { font-weight:500;font-size:13px; }
+    select.unset { color:#7B8A99; }
+    .actions { border-top:1px solid var(--line);background:#F9FBFC;padding:17px 25px;display:flex;flex-wrap:wrap;gap:10px;align-items:center; }
+    button { border:0;border-radius:7px;background:var(--navy);color:white;cursor:pointer;padding:12px 17px;font-size:13px;font-weight:700; }
+    button:hover:not(:disabled) { filter:brightness(1.12); }
+    button:disabled { background:#8090A2;color:white;cursor:not-allowed; }
+    button.secondary { background:white;color:var(--navy);border:1px solid #C8D5DF; }
+    button.secondary:disabled { background:#F1F4F7;color:#808b98; }
+    button.green { background:var(--green); }
+    .note { font-size:11px;color:var(--muted);line-height:1.6; }
+    .aside { padding:20px;position:sticky;top:20px; }
+    .kicker { font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--red);text-transform:uppercase; }
+    .aside h3 { margin:5px 0 10px;color:var(--navy);font-size:17px; }
+    .info { padding:11px 0;border-top:1px solid var(--line); }
+    .info .label { color:var(--muted);font-size:11px; }
+    .info .value { color:var(--navy);font-size:13px;margin-top:2px;font-weight:700;word-break:break-word; }
+    .progress { margin:8px 0;background:#DFE7ED;height:7px;border-radius:7px;overflow:hidden; }
+    .progress .fill { height:100%;background:var(--red);width:0;transition:width .2s; }
+    .success { margin-top:15px;padding:14px;border-radius:8px;border:1px solid #C5E2D3;background:#F2FAF5; }
+    .success strong { color:var(--green);font-size:13px; }
+    .download { display:block;text-align:center;text-decoration:none;border-radius:7px;background:var(--green);color:white;padding:12px;margin:10px 0 6px;font-size:13px;font-weight:700; }
+    .textlink { color:var(--navy2);font-size:12px;overflow-wrap:anywhere; }
+    .alert { background:#FFF3F1;color:#913D35;padding:12px 15px;border:1px solid #ECC2BB;font-size:12px;border-radius:7px;margin-bottom:17px; }
+    .warning { background:#FFF9EC;color:#805C14;padding:12px 15px;border:1px solid #EDDCB1;font-size:12px;border-radius:7px;margin:10px 0; }
+    #login { max-width:440px;margin:7vh auto; }
+    #login .content { padding:32px; }
+    #login h2 { margin:2px 0 8px;color:var(--navy);font-size:20px; }
+    #login button { width:100%;margin-top:15px; }
+    #workspace,#loginError,#notice,#result,#registerNotice,#revisionButton,#savedWarning { display:none; }
+    .legend { margin:9px 0 1px;padding:10px 12px;border-radius:8px;background:var(--cloud);font-size:11px; }
+    .legend summary { cursor:pointer;font-weight:700;color:var(--navy); }
+    .legend p { margin:8px 0 0;color:var(--muted); }
+    .draft { display:flex;align-items:center;gap:8px;margin-top:15px; }
+    .draft input { width:17px;min-height:17px;accent-color:var(--navy); }
+    .draft label { font-weight:400;color:var(--muted);font-size:12px; }
+    .register-card .content { padding:21px 24px; }
+    .filter-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+    .filter-search { margin-top:12px;max-width:430px; }
+    .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 20px; }
+    .stat { padding:16px;border:1px solid var(--line);border-radius:9px;background:var(--cloud); }
+    .stat .n { font-size:25px;font-weight:700;color:var(--navy); }
+    .stat .label { font-size:11px;color:var(--muted); }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%;border-collapse:collapse;font-size:12px; }
+    th { position:sticky;top:0;background:var(--blue);color:var(--navy);text-align:left;padding:12px 10px;white-space:nowrap; }
+    td { padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top; }
+    td strong { font-size:13px; }
+    tbody tr:hover { background:var(--cloud); }
+    .register-footer { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px; }
+    .pill { display:inline-block;background:var(--blue);color:var(--navy);padding:4px 8px;border-radius:15px;font-size:11px;font-weight:700; }
+    footer { margin-top:22px;text-align:center;font-size:11px;color:var(--muted); }
+    @media(max-width:900px) { .filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:800px) { .layout { grid-template-columns:1fr; } .aside { position:static; } }
+    @media(max-width:480px) { .top-inner { padding:15px; } .app { padding:0 12px;margin-top:15px; } .content { padding:16px; } .form-grid,.filter-grid { grid-template-columns:1fr; } .rating-row { grid-template-columns:1fr;gap:6px; } .actions { padding:15px; } .brand { width:62px; } h1 { font-size:19px; } .stats { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-inner">
+    <img class="brand" src="logo.png" alt="Swift English School">
+    <div><h1>Winter Progress Reports</h1><p class="subtitle">Swift English School · Teacher reporting portal</p></div>
+  </div></header>
+  <main class="app">
+    <div role="status" style="background:#fff3dc;color:#704b11;border:1px solid #e8cb92;padding:12px 16px;margin-bottom:16px;border-radius:6px;font-size:13px;font-weight:700">DEVELOPMENT v3 — TEST DATA ONLY. Do not enter production credentials or real student details.</div>
+    <div id="login" class="card">
+      <div class="bar">STAFF ACCESS</div>
+      <div class="content">
+        <h2>Welcome to Swift English</h2>
+        <p class="note">Enter your individual staff access code. Reports are saved as PDFs to the school's configured Google Drive folder.</p>
+        <div id="loginError" class="alert" role="alert"></div>
+        <div class="field"><label for="accessCode">Individual staff access code</label><input id="accessCode" type="password" autocomplete="current-password" placeholder="Enter your individual code"></div>
+        <button type="button" id="loginButton">Open reporting portal</button>
+      </div>
+    </div>
+
+    <div id="workspace">
+      <nav class="tabs" aria-label="Report sections">
+        <button type="button" id="createTab" class="tab active" aria-current="page">Create Report</button>
+        <button type="button" id="registerTab" class="tab">Report Register</button>
+        <span id="staffIdentity" class="note" style="margin-left:auto;align-self:center"></span>
+        <button type="button" id="logoutButton" class="secondary">Sign out</button>
+      </nav>
+
+      <div id="createView" class="layout">
+        <section class="card" aria-label="Progress report form">
+          <div class="bar">PROGRESS REPORT DETAILS</div>
+          <div class="content">
+            <div id="notice" class="alert" role="alert"></div>
+            <div class="form-grid">
+              <div class="field"><label for="student">Student name <span class="req">*</span></label><input type="text" id="student" maxlength="100" placeholder="Student's full name" required></div>
+              <div class="field"><label for="level">Level <span class="req">*</span></label><select id="level"></select></div>
+              <div class="field"><label for="teacher">Teacher <span class="req">*</span></label><input type="text" id="teacher" maxlength="80" placeholder="Teacher's name" required></div>
+              <div class="field"><label for="date">Report date <span class="req">*</span></label><input id="date" type="date" value="2026-12-18" required></div>
+              <div class="field"><label for="group">Group / Days <span class="req">*</span></label><input id="group" maxlength="80" placeholder="e.g. C1 Monday Wednesday" required></div>
+              <div class="field"><label for="period">Reporting period <span class="req">*</span></label><input id="period" maxlength="70" value="Winter term" required></div>
+            </div>
+            <div class="section"><h2>Student Engagement</h2><small>5 assessments</small></div>
+            <div id="engagement" class="grades"></div>
+            <div class="section"><h2>Language Development</h2><small>5 assessments</small></div>
+            <div id="language" class="grades"></div>
+            <details class="legend"><summary>Assessment guidance · Guía de evaluación</summary>
+              <p><strong>Exceeding Expectations:</strong> Supera las expectativas · El progreso es superior al esperado.</p>
+              <p><strong>Meeting Expectations:</strong> Cumple las expectativas · Avanza al ritmo previsto.</p>
+              <p><strong>Working Towards Expectations:</strong> En proceso de alcanzar las expectativas · Necesita más práctica o apoyo.</p>
+              <p><strong>Requires Improvement:</strong> Necesita mejorar · El progreso está por debajo de lo esperado.</p>
+              <p><strong>Not Yet Assessed:</strong> Aún no evaluado · No existen evidencias suficientes.</p>
+            </details>
+            <div class="draft" style="display:none" aria-hidden="true"><input id="rememberDraft" type="checkbox"><label for="rememberDraft">Remember this draft in this browser tab (cleared when the tab closes)</label></div>
+          </div>
+          <div class="actions">
+            <button type="button" id="generateButton">Generate &amp; save PDF</button>
+            <button class="secondary" type="button" id="nextButton">Next Student</button>
+            <button class="secondary" type="button" id="resetButton">Reset All</button>
+            <span class="note" id="busyStatus" aria-live="polite">All ten assessments are required.</span>
+          </div>
+        </section>
+        <aside class="card aside">
+          <div class="kicker">Report overview</div>
+          <h3 id="readyStatus">Complete the form</h3>
+          <div class="info"><div class="label">Student</div><div class="value" id="summaryStudent">Not entered</div></div>
+          <div class="info"><div class="label">Level &amp; date</div><div class="value" id="summaryDetails">C1 · 18/12/2026</div></div>
+          <div class="info"><div class="label">Group / Days</div><div class="value" id="summaryGroup">Not entered</div></div>
+          <div class="info"><div class="label">Assessments completed</div><div class="value" id="summaryCount">0 of 10</div><div class="progress"><div class="fill" id="progressFill"></div></div></div>
+          <div class="info"><div class="label">Google Drive destination</div><div class="value" id="folderName">Loading...</div></div>
+          <div id="result" class="success" role="status">
+            <strong id="resultHeading">PDF saved</strong>
+            <div class="note" id="savedName"></div>
+            <div id="savedWarning" class="warning"></div>
+            <a id="downloadLink" class="download" download>Download PDF</a>
+            <a id="driveLink" class="textlink" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
+            <button class="secondary" type="button" id="revisionButton" style="margin-top:12px;width:100%">Save a revised PDF</button>
+          </div>
+          <p class="note">Report filenames use Student Name - Group / Days.pdf. The bilingual grading legend is added automatically.</p>
+        </aside>
+      </div>
+
+      <section id="registerView" class="card register-card" style="display:none" aria-label="Completed report register">
+        <div class="bar">COMPLETED REPORT REGISTER</div>
+        <div class="content">
+          <p class="note">Search reports generated with this version of the WebApp. Open any PDF in the school's Drive folder.</p>
+          <div id="registerNotice" class="alert" role="alert"></div>
+          <div class="stats">
+            <div class="stat"><div class="n" id="statTotal">0</div><div class="label">Reports generated</div></div>
+            <div class="stat"><div class="n" id="statMatched">0</div><div class="label">Matching filters</div></div>
+            <div class="stat"><div class="n" id="statGroups">0</div><div class="label">Groups</div></div>
+          </div>
+          <div class="filter-grid">
+            <div class="field"><label for="filterTeacher">Teacher</label><select id="filterTeacher"><option value="">All teachers</option></select></div>
+            <div class="field"><label for="filterGroup">Group / Days</label><select id="filterGroup"><option value="">All groups</option></select></div>
+            <div class="field"><label for="filterLevel">Level</label><select id="filterLevel"><option value="">All levels</option></select></div>
+            <div class="field"><label for="filterPeriod">Period</label><select id="filterPeriod"><option value="">All periods</option></select></div>
+          </div>
+          <div class="field filter-search"><label for="filterSearch">Student name</label><input id="filterSearch" placeholder="Search student name..."></div>
+          <div class="actions" style="padding-left:0;background:white;border:0">
+            <button type="button" id="applyFilters">Apply filters</button>
+            <button class="secondary" type="button" id="clearFilters">Clear filters</button>
+            <button class="secondary" type="button" id="refreshRegister">Refresh list</button>
+            <span id="registerBusy" class="note" aria-live="polite"></span>
+          </div>
+          <div class="table-wrap"><table aria-label="Reports">
+            <thead><tr><th>Student</th><th>Teacher</th><th>Group / Days</th><th>Level</th><th>Report date</th><th>Generated</th><th>PDF</th></tr></thead>
+            <tbody id="registerRows"><tr><td colspan="7">Open the register to load reports.</td></tr></tbody>
+          </table></div>
+          <div class="register-footer"><span id="listCount" class="note">No results loaded.</span><span class="pill">Completed reports only</span></div>
+        </div>
+      </section>
+    </div>
+    <footer>Swift English School · Internal staff use · Student reports are confidential</footer>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      let accessCode = ''; // session token only after sign-in
+      let expiresAt = 0;
+      let expiryTimer = null;
+      let revisionRequested = false;
+      let signingOut = false;
+      let formWired = false;
+      let config = null;
+      let pdfUrl = null;
+      let submissionId = null;
+      let busy = false;
+      let registerLoading = false;
+      let registerOpened = false;
+      const draftKey = 'swift-winter-v2-session-draft';
+      try { sessionStorage.removeItem(draftKey); } catch (_) {}
+      const $ = id => document.getElementById(id);
+      const value = id => $(id).value.trim();
+      const allAssessments = () => config.engagement.concat(config.language);
+      const fmt = date => { const p = (date || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : 'No date'; };
+      const message = (id, text) => { $(id).textContent = text; $(id).style.display = text ? 'block' : 'none'; };
+      // Static GitHub Pages frontend, direct HTTPS POST to the existing Apps Script deployment.
+      // This uses a simple text/plain request to avoid a CORS preflight. The browser
+      // may still block the Apps Script response if Google does not permit CORS.
+      const REPORTS_URL = ''; // Dedicated v3 test deployment only. Never use the production endpoint.
+      async function callServer(functionName, ...args) {
+        if (!REPORTS_URL) throw new Error('Development environment: test backend not configured. Do not enter production credentials.');
+        const actions = {
+          authenticate: () => ({ action: 'authenticate', staffCode: args[0] }),
+          listReports: () => ({ action: 'listReports', sessionToken: args[0], filters: args[1] || {} }),
+          generateReport: () => ({ action: 'generateReport', report: args[0], sessionToken: args[1], options: args[2] || {} }),
+          logout: () => ({ action: 'logout', sessionToken: args[0] })
+        };
+        if (!Object.prototype.hasOwnProperty.call(actions, functionName)) {
+          throw new Error('Unsupported server operation.');
+        }
+        let response;
+        try {
+          response = await fetch(REPORTS_URL, {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'omit',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(actions[functionName]()),
+            cache: 'no-store',
+            redirect: 'follow'
+          });
+        } catch (error) {
+          throw new Error('Could not read the response from Google Apps Script. If login works at the direct Apps Script link, check the browser console for a CORS error.');
+        }
+        let payload;
+        try { payload = await response.json(); }
+        catch (error) { throw new Error('Google Apps Script returned an unreadable response. Check that Api.gs is deployed and review the browser console.'); }
+        if (!response.ok || !payload.ok) {
+          throw new Error(payload.error || 'The report service could not complete the request.');
+        }
+        return payload.result;
+      }
+      function makeId() {
+        if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+        return 'report-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
+      }
+      function revokePdf() {
+        if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+        pdfUrl = null;
+        $('downloadLink').removeAttribute('href');
+      }
+      function clearOutput() {
+        revokePdf();
+        $('result').style.display = 'none';
+        message('savedWarning', '');
+        $('revisionButton').style.display = 'none';
+      }
+      function onEdit() {
+        if (busy || signingOut || !config) return;
+        submissionId = null;
+        revisionRequested = false;
+        clearOutput();
+        updateSummary();
+        saveDraft();
+      }
+      function setBusy(flag) {
+        busy = flag;
+        document.querySelectorAll('#workspace input,#workspace select,#workspace button').forEach(node => { node.disabled = flag && node.id !== 'logoutButton'; });
+      }
+      function makeDropdown(item) {
+        const row = document.createElement('div'); row.className = 'rating-row';
+        const label = document.createElement('label'); label.textContent = item.label; label.htmlFor = 'grade-' + item.key;
+        const select = document.createElement('select'); select.id = 'grade-' + item.key; select.className = 'unset';
+        const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Select assessment'; select.appendChild(placeholder);
+        config.descriptors.forEach(descriptor => {
+          const opt = document.createElement('option'); opt.value = descriptor; opt.textContent = descriptor; select.appendChild(opt);
+        });
+        select.addEventListener('change', () => { select.classList.toggle('unset', !select.value); onEdit(); });
+        row.append(label, select);
+        return row;
+      }
+      function initializeForm() {
+        ['engagement','language','level'].forEach(id => $(id).replaceChildren());
+        $('period').value = 'Winter term';
+        config.engagement.forEach(item => $('engagement').appendChild(makeDropdown(item)));
+        config.language.forEach(item => $('language').appendChild(makeDropdown(item)));
+        config.levels.forEach(level => {
+          const opt = document.createElement('option'); opt.value = level; opt.textContent = level; $('level').appendChild(opt);
+        });
+        $('level').value = config.defaultLevel;
+        $('date').value = config.defaultDate;
+        $('folderName').textContent = config.folderName;
+        if (!formWired) {
+          ['student','level','teacher','date','group','period'].forEach(id => {
+            $(id).addEventListener('input', onEdit);
+            $(id).addEventListener('change', onEdit);
+          });
+          formWired = true;
+        }
+        restoreDraft();
+        updateSummary();
+      }
+      function collectReport() {
+        const assessments = {};
+        allAssessments().forEach(item => { assessments[item.key] = value('grade-' + item.key); });
+        return {
+          student:value('student'),teacher:value('teacher'),group:value('group'),
+          period:value('period'),date:value('date'),level:value('level'),assessments
+        };
+      }
+      function validateClient(report) {
+        if (!report.student) return 'Please enter the student name.';
+        if (!report.teacher) return 'Please enter the teacher name.';
+        if (!report.group) return 'Please enter the group / days. It is required for the PDF filename.';
+        if (!report.level) return 'Please select a level.';
+        if (!report.date) return 'Please select a report date.';
+        if (!report.period) return 'Please enter the reporting period.';
+        const missing = allAssessments().find(item => !report.assessments[item.key]);
+        if (missing) return `Please select an assessment for ${missing.label}. Choose “Not Yet Assessed” if necessary.`;
+        return '';
+      }
+      function updateSummary() {
+        const done = allAssessments().filter(item => value('grade-' + item.key)).length;
+        $('summaryStudent').textContent = value('student') || 'Not entered';
+        $('summaryDetails').textContent = `${value('level')} · ${fmt(value('date'))}`;
+        $('summaryGroup').textContent = value('group') || 'Not entered';
+        $('summaryCount').textContent = `${done} of 10`;
+        $('progressFill').style.width = `${done * 10}%`;
+        $('readyStatus').textContent = validateClient(collectReport()) ? 'Complete the form' : 'Ready to generate';
+      }
+      function saveDraft() { /* Confidential student data stays in memory only. */ }
+      function deleteDraft() { try { sessionStorage.removeItem(draftKey); } catch (_) {} }
+      function restoreDraft() { deleteDraft(); }
+      function expired(error) { return /Session expired or revoked/i.test(error && error.message || ''); }
+      async function signOut(reason) {
+        if (signingOut) return;
+        signingOut = true;
+        const token = accessCode;
+        accessCode = ''; config = null; expiresAt = 0; clearTimeout(expiryTimer);
+        clearOutput(); deleteDraft();
+        document.querySelectorAll('#workspace input, #workspace select').forEach(el => { el.value = ''; });
+        $('registerRows').replaceChildren();
+        ['filterTeacher','filterGroup','filterLevel','filterPeriod'].forEach(id => $(id).replaceChildren());
+        $('driveLink').removeAttribute('href');
+        ['notice','registerNotice','savedWarning'].forEach(id => message(id,''));
+        $('registerBusy').textContent = ''; $('busyStatus').textContent = 'All ten assessments are required.';
+        $('progressFill').style.width = '0%';
+        $('folderName').textContent = '';
+        submissionId = null; revisionRequested = false; registerOpened = false; registerLoading = false;
+        setBusy(false); setView('create');
+        ['summaryStudent','summaryDetails','summaryGroup','summaryCount','readyStatus','staffIdentity','savedName','statTotal','statMatched','statGroups','listCount'].forEach(id => { $(id).textContent = ''; });
+        $('workspace').style.display = 'none';
+        $('login').style.display = 'block';
+        $('accessCode').value = '';
+        $('loginButton').disabled = true;
+        message('loginError', reason || 'Signing out…');
+        // Clear the screen immediately; revocation is attempted even if the network is unavailable.
+        try { if (token) await Promise.race([callServer('logout', token), new Promise(resolve => setTimeout(resolve, 2500))]); } catch (_) {}
+        signingOut = false;
+        $('loginButton').disabled = false;
+        message('loginError', reason || '');
+        $('accessCode').focus();
+      }
+      function checkExpiry() { if (accessCode && Date.now() >= expiresAt) signOut('Session expired. Sign in again.'); }
+      window.addEventListener('focus', checkExpiry);
+      document.addEventListener('visibilitychange', checkExpiry);
+      window.addEventListener('pageshow', e => { if (e.persisted && accessCode) signOut('Sign in again.'); });
+      async function login() {
+        if ($('loginButton').disabled || signingOut) return;
+        const code = $('accessCode').value.trim();
+        if (!code) { message('loginError', 'Please enter your staff access code.'); return; }
+        $('loginButton').disabled = true;
+        message('loginError', '');
+        try {
+          config = await callServer('authenticate', code);
+          if (!config || typeof config.sessionToken !== 'string' || !Number.isFinite(config.expiresAt) || !['admin','teacher'].includes(config.role)) throw new Error('Backend upgrade required. Contact the administrator.');
+          accessCode = config.sessionToken;
+          expiresAt = config.expiresAt;
+          expiryTimer = setTimeout(checkExpiry, Math.max(0, expiresAt - Date.now()));
+          $('accessCode').value = '';
+          initializeForm();
+          $('staffIdentity').textContent = config.staffName + (config.role === 'admin' ? ' · Administrator' : ' · Teacher');
+          $('teacher').value = config.staffName;
+          $('teacher').readOnly = config.role === 'teacher';
+          updateSummary();
+          $('login').style.display = 'none'; $('workspace').style.display = 'block';
+        } catch (error) {
+          if (accessCode) { await signOut(error.message || String(error)); }
+          else { config = null; message('loginError', error.message || String(error)); }
+        }
+        finally { $('loginButton').disabled = false; }
+      }
+      function asBlob(base64) {
+        const bytes = atob(base64);
+        const chunks = [];
+        for (let offset = 0; offset < bytes.length; offset += 32768) {
+          const slice = bytes.slice(offset, offset + 32768);
+          const arr = new Uint8Array(slice.length);
+          for (let i = 0; i < slice.length; i++) arr[i] = slice.charCodeAt(i);
+          chunks.push(arr);
+        }
+        return new Blob(chunks, {type:'application/pdf'});
+      }
+      async function generate(allowRevision) {
+        if (busy || signingOut) return;
+        checkExpiry(); if (signingOut) return;
+        if (allowRevision && !revisionRequested) { submissionId = null; revisionRequested = true; }
+        const report = collectReport();
+        const error = validateClient(report);
+        if (error) { message('notice', error); return; }
+        const requestToken = accessCode;
+        const thisSubmission = submissionId || makeId();
+        submissionId = thisSubmission;
+        message('notice', '');
+        clearOutput();
+        setBusy(true);
+        $('busyStatus').textContent = 'Creating the PDF and saving to Google Drive...';
+        try {
+          const created = await callServer('generateReport', report, requestToken, {submissionId:thisSubmission,allowRevision:revisionRequested});
+          if (signingOut || accessCode !== requestToken) return;
+          submissionId = null; revisionRequested = false;
+          pdfUrl = URL.createObjectURL(asBlob(created.pdfBase64));
+          $('savedName').textContent = created.name;
+          $('downloadLink').href = pdfUrl;
+          $('downloadLink').download = created.name;
+          $('driveLink').href = created.driveUrl;
+          $('resultHeading').textContent = created.alreadyExists ? 'Existing report found — no new PDF saved' : 'PDF generated and saved';
+          $('revisionButton').style.display = created.alreadyExists ? 'block' : 'none';
+          message('savedWarning', created.warning || (created.alreadyExists ? 'A report already exists for this student, group, date and period. To save corrections, choose “Save a revised PDF”.' : ''));
+          $('result').style.display = 'block';
+          $('busyStatus').textContent = created.alreadyExists ? 'Showing the existing PDF.' : 'Saved successfully.';
+          if (!created.alreadyExists) {
+            deleteDraft();
+            $('rememberDraft').checked = false;
+            registerOpened = false; // Reload newly created reports on next register visit.
+          }
+        } catch (ex) {
+          if (signingOut || accessCode !== requestToken) return;
+          if (expired(ex)) { signOut('Session expired. Sign in again.'); return; }
+          message('notice', ex.message || String(ex));
+          $('busyStatus').textContent = 'Please review the issue before retrying.';
+        } finally { if (accessCode === requestToken) setBusy(false); }
+      }
+      function nextStudent() {
+        if (busy) return;
+        const student = value('student');
+        const hasGrades = allAssessments().some(item => value('grade-' + item.key));
+        if ((student || hasGrades) && $('result').style.display !== 'block' &&
+            !confirm('Clear this student and their assessments? Unsaved entries will be lost.')) return;
+        $('student').value = '';
+        allAssessments().forEach(item => {
+          const select = $('grade-' + item.key); select.value = ''; select.classList.add('unset');
+        });
+        submissionId = null;
+        revisionRequested = false;
+        clearOutput();
+        message('notice', '');
+        $('busyStatus').textContent = 'Ready for the next student.';
+        saveDraft();
+        updateSummary();
+        $('student').focus();
+      }
+      function resetAll() {
+        if (busy || !confirm('Reset all report fields, including teacher and group?')) return;
+        ['student','teacher','group'].forEach(id => $(id).value = '');
+        $('teacher').value = config.staffName;
+        $('level').value = config.defaultLevel;
+        $('date').value = config.defaultDate;
+        $('period').value = 'Winter term';
+        allAssessments().forEach(item => {
+          const select = $('grade-' + item.key); select.value = ''; select.classList.add('unset');
+        });
+        submissionId = null;
+        revisionRequested = false;
+        clearOutput();
+        message('notice', '');
+        $('busyStatus').textContent = 'All ten assessments are required.';
+        deleteDraft();
+        $('rememberDraft').checked = false;
+        updateSummary();
+        $('student').focus();
+      }
+      function setView(which) {
+        if (busy) return;
+        const register = which === 'register';
+        $('createView').style.display = register ? 'none' : 'grid';
+        $('registerView').style.display = register ? 'block' : 'none';
+        $('createTab').classList.toggle('active', !register);
+        $('registerTab').classList.toggle('active', register);
+        $('createTab').setAttribute('aria-current', register ? 'false' : 'page');
+        $('registerTab').setAttribute('aria-current', register ? 'page' : 'false');
+        if (register && !registerOpened) loadRegister();
+      }
+      function populateFilter(id, items, label) {
+        const control = $(id);
+        const previous = control.value;
+        control.replaceChildren();
+        const first = new Option(label, ''); control.add(first);
+        items.forEach(item => control.add(new Option(item, item)));
+        if (items.includes(previous)) control.value = previous;
+      }
+      function makeCell(tr, text, strong) {
+        const td = document.createElement('td');
+        if (strong) { const b = document.createElement('strong'); b.textContent = text; td.appendChild(b); }
+        else td.textContent = text;
+        tr.appendChild(td);
+        return td;
+      }
+      function renderRegister(result) {
+        $('statTotal').textContent = result.total;
+        $('statMatched').textContent = result.matched;
+        $('statGroups').textContent = result.groupsCount;
+        const options = result.options;
+        populateFilter('filterTeacher', options.teachers, 'All teachers');
+        populateFilter('filterGroup', options.groups, 'All groups');
+        populateFilter('filterLevel', options.levels, 'All levels');
+        populateFilter('filterPeriod', options.periods, 'All periods');
+        const tbody = $('registerRows'); tbody.replaceChildren();
+        if (!result.rows.length) {
+          const tr = document.createElement('tr'); const td = makeCell(tr, 'No reports match the selected filters.', false);
+          td.colSpan = 7; tbody.appendChild(tr);
+        }
+        result.rows.forEach(row => {
+          const tr = document.createElement('tr');
+          makeCell(tr, row.student, true);
+          makeCell(tr, row.teacher, false);
+          makeCell(tr, row.group, false);
+          makeCell(tr, row.level, false);
+          makeCell(tr, fmt(row.reportDate), false);
+          makeCell(tr, row.generatedAt.slice(0, 10), false);
+          const td = document.createElement('td');
+          if (/^https:\/\/drive\.google\.com\//.test(row.driveUrl)) {
+            const a = document.createElement('a'); a.href = row.driveUrl;
+            a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'textlink';
+            a.textContent = 'Open PDF'; a.title = row.fileName;
+            td.appendChild(a);
+          } else td.textContent = 'Link unavailable';
+          tr.appendChild(td); tbody.appendChild(tr);
+        });
+        $('listCount').textContent = `Showing ${result.shown} of ${result.matched} matching reports${result.shown < result.matched ? ' — use filters to narrow results.' : '.'}`;
+      }
+      async function loadRegister() {
+        if (registerLoading || signingOut) return;
+        checkExpiry(); if (signingOut) return;
+        const requestToken = accessCode;
+        registerLoading = true;
+        $('registerBusy').textContent = 'Loading reports...';
+        message('registerNotice', '');
+        const filters = {
+          teacher:value('filterTeacher'),group:value('filterGroup'),level:value('filterLevel'),
+          period:value('filterPeriod'),search:value('filterSearch')
+        };
+        try {
+          const data = await callServer('listReports', requestToken, filters);
+          if (signingOut || accessCode !== requestToken) return;
+          renderRegister(data);
+          registerOpened = true;
+          $('registerBusy').textContent = '';
+        } catch (e) {
+          if (signingOut || accessCode !== requestToken) return;
+          if (expired(e)) { signOut('Session expired. Sign in again.'); return; }
+          message('registerNotice', e.message || String(e));
+          $('registerBusy').textContent = 'Could not load reports.';
+        } finally { if (accessCode === requestToken) registerLoading = false; }
+      }
+      $('loginButton').addEventListener('click', login);
+      $('logoutButton').addEventListener('click', () => signOut());
+      $('accessCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+      $('createTab').addEventListener('click', () => setView('create'));
+      $('registerTab').addEventListener('click', () => setView('register'));
+      $('generateButton').addEventListener('click', () => generate(false));
+      $('revisionButton').addEventListener('click', () => generate(true));
+      $('nextButton').addEventListener('click', nextStudent);
+      $('resetButton').addEventListener('click', resetAll);
+      $('applyFilters').addEventListener('click', loadRegister);
+      $('refreshRegister').addEventListener('click', loadRegister);
+      $('clearFilters').addEventListener('click', () => {
+        ['filterTeacher','filterGroup','filterLevel','filterPeriod','filterSearch'].forEach(id => $(id).value = '');
+        loadRegister();
+      });
+      $('filterSearch').addEventListener('keydown', e => { if (e.key === 'Enter') loadRegister(); });
+      window.addEventListener('beforeunload', revokePdf);
+    })();
+  </script>
+</body>
+</html>
