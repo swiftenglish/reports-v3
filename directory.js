@@ -4,19 +4,19 @@
   window.createClassDirectory=function(bridge){
     const $=id=>document.getElementById(id), panel=$('directoryView');
     // Static interface only. All user data is inserted via textContent or value.
-    panel.innerHTML='<div class="bar">CLASS LISTS &amp; REPORT COMPLETION</div><div class="content">'+
+    panel.innerHTML='<div class="bar">Class lists &amp; completion <span class="bar-sub">Teaching groups and reporting progress</span></div><div class="content">'+
       '<p class="note">Build your own class lists. Students from previous reports appear automatically as suggestions. Only confirmed lists count towards completion.</p>'+
       '<div class="form-grid"><div class="field"><label for="dPeriod">Reporting period</label><input id="dPeriod" maxlength="70"></div><div class="field"><label for="dDate">Report date</label><input id="dDate" type="date"></div></div>'+
       '<button class="secondary" type="button" id="dLoad">Load / refresh</button><div id="dNotice" class="alert" role="status" style="display:none"></div>'+
       '<div id="dContent" hidden><div id="dMetrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:18px 0"></div>'+
       '<p id="dCoverage" class="note"></p><div class="form-grid"><div class="field"><label for="dGroupChoice">Teaching group</label><select id="dGroupChoice"></select></div><div class="field"><label for="dSearch">Find a student</label><input id="dSearch" placeholder="Search selected class"></div></div>'+
-      '<button type="button" class="secondary" id="dNew">New class list</button>'+
-      '<h2 style="margin-top:24px">Edit class list</h2><div class="form-grid"><div class="field"><label for="dTeacher">Teacher</label><input id="dTeacher" maxlength="80"></div><div class="field"><label for="dGroup">Group / Days</label><input id="dGroup" maxlength="80"></div><div class="field"><label for="dLevel">Level</label><select id="dLevel"></select></div></div>'+
+      '<div class="directory-grid"><section class="directory-pane" aria-labelledby="rosterEditorHeading"><h2 id="rosterEditorHeading">Edit class list</h2><button type="button" class="secondary" id="dNew">New class list</button>'+
+      '<div class="form-grid"><div class="field"><label for="dTeacher">Teacher</label><input id="dTeacher" maxlength="80"></div><div class="field"><label for="dGroup">Group / Days</label><input id="dGroup" maxlength="80"></div><div class="field"><label for="dLevel">Level</label><select id="dLevel"></select></div></div>'+
       '<div class="field"><label for="dNames">Students — one full name per line</label><textarea id="dNames" rows="7" style="width:100%;font:inherit;padding:10px;border:1px solid #DDE6EC;border-radius:6px" placeholder="Paste or type a class list"></textarea></div>'+
       '<p class="note" id="dSuggestionCount"></p><button id="dImport" type="button" class="secondary">Add known students to list</button>'+
       '<label style="display:flex;align-items:flex-start;gap:8px;margin:14px 0"><input type="checkbox" id="dConfirmed" style="width:auto;margin-top:3px"> I confirm this is the complete class list for this reporting period and date.</label>'+
       '<button type="button" id="dSave">Save class list</button><p class="note" id="dRosterNote"></p>'+
-      '<h2 style="margin-top:24px">Students &amp; reporting status</h2><div id="dStudents"></div><div id="dHistory"></div></div>'+
+      '</section><section class="directory-pane" aria-labelledby="studentStatusHeading"><h2 id="studentStatusHeading">Students &amp; reporting status</h2><div id="dStudents"></div><div id="dHistory"></div></section></div></div>'+
       '<div id="dStaffPanel" hidden style="margin-top:28px;border-top:1px solid #DDE6EC;padding-top:20px"><h2>Staff access</h2><p class="note">Google teacher accounts only. Administrator accounts and fallback access codes are managed separately by the Apps Script owner. Use the primary Gmail address of each teacher. New test users may also need Google Cloud Audience approval.</p><button id="dStaffLoad" class="secondary" type="button">Load staff</button><div id="dStaffRows"></div><div class="form-grid"><div class="field"><label for="dEmail">Teacher Gmail</label><input id="dEmail" type="email" maxlength="254"></div><div class="field"><label for="dStaffName">Teacher name</label><input id="dStaffName" maxlength="80"></div></div><button id="dStaffAdd" type="button">Add teacher</button></div></div>';
     let state=null,selected=null,epoch=0,running=false,staff=[],dirty=false;
     const notice=t=>{ $('dNotice').textContent=t||'';$('dNotice').style.display=t?'block':'none'; };
