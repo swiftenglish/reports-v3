@@ -17,7 +17,7 @@
       '<label style="display:flex;align-items:flex-start;gap:8px;margin:14px 0"><input type="checkbox" id="dConfirmed" style="width:auto;margin-top:3px"> I confirm this is the complete class list for this reporting period and date.</label>'+
       '<button type="button" id="dSave">Save class list</button><p class="note" id="dRosterNote"></p>'+
       '<h2 style="margin-top:24px">Students &amp; reporting status</h2><div id="dStudents"></div><div id="dHistory"></div></div>'+
-      '<div id="dStaffPanel" hidden style="margin-top:28px;border-top:1px solid #DDE6EC;padding-top:20px"><h2>Staff access</h2><p class="note">Google teacher accounts only. Administrator accounts and fallback access codes are managed separately by the Apps Script owner. New test users may also need Google Cloud Audience approval.</p><button id="dStaffLoad" class="secondary" type="button">Load staff</button><div id="dStaffRows"></div><div class="form-grid"><div class="field"><label for="dEmail">Teacher Gmail</label><input id="dEmail" type="email" maxlength="254"></div><div class="field"><label for="dStaffName">Teacher name</label><input id="dStaffName" maxlength="80"></div></div><button id="dStaffAdd" type="button">Add teacher</button></div></div>';
+      '<div id="dStaffPanel" hidden style="margin-top:28px;border-top:1px solid #DDE6EC;padding-top:20px"><h2>Staff access</h2><p class="note">Google teacher accounts only. Administrator accounts and fallback access codes are managed separately by the Apps Script owner. Use the primary Gmail address of each teacher. New test users may also need Google Cloud Audience approval.</p><button id="dStaffLoad" class="secondary" type="button">Load staff</button><div id="dStaffRows"></div><div class="form-grid"><div class="field"><label for="dEmail">Teacher Gmail</label><input id="dEmail" type="email" maxlength="254"></div><div class="field"><label for="dStaffName">Teacher name</label><input id="dStaffName" maxlength="80"></div></div><button id="dStaffAdd" type="button">Add teacher</button></div></div>';
     let state=null,selected=null,epoch=0,running=false,staff=[],dirty=false;
     const notice=t=>{ $('dNotice').textContent=t||'';$('dNotice').style.display=t?'block':'none'; };
     const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
@@ -83,7 +83,7 @@
       for(const x of r.rows){const p=el('p',x.date+' · '+x.period+' · '+x.name+' ');if(typeof x.url==='string'&&/^https:\/\/drive\.google\.com\//.test(x.url)){const link=el('a','Open PDF');link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';p.append(link);}root.append(p);}
     }
     function accept(result,key){
-      state=result;selected=state.groups.some(g=>g.key===key)?key:null;$('dContent').hidden=false;groupOptions();metrics();editor();
+      state=result;selected=state.groups.some(g=>g.key===key)?key:null;$('dPeriod').value=state.context.period;$('dDate').value=state.context.date;$('dContent').hidden=false;groupOptions();metrics();editor();
     }
     function load(){
       if(!confirmDiscard())return;const c=context();if(!c.period||!c.date){notice('Enter the reporting period and report date.');return;}
@@ -111,7 +111,7 @@
     $('dImport').addEventListener('click',()=>{const g=current();if(!g)return;const names=$('dNames').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const seen=new Set(names.map(x=>x.toLowerCase()));g.suggestions.forEach(s=>{if(!seen.has(s.name.toLowerCase())){names.push(s.name);seen.add(s.name.toLowerCase());}});$('dNames').value=names.join('\n');$('dConfirmed').checked=false;dirty=true;});
     $('dNames').addEventListener('input',()=>{$('dConfirmed').checked=false;dirty=true;});
     ['dTeacher','dGroup','dLevel','dConfirmed'].forEach(id=>$(id).addEventListener('change',()=>{dirty=true;}));
-    ['dPeriod','dDate'].forEach(id=>$(id).addEventListener('change',()=>{applyLocks();if(state&&!sameContext())notice('Period or date changed. Load it before editing or saving.');}));
+    ['dPeriod','dDate'].forEach(id=>$(id).addEventListener('input',()=>{applyLocks();if(state){$('dContent').hidden=!sameContext();notice(sameContext()?'':'Period or date changed. Load it to view the correct class lists and metrics.');}}));
     $('dSave').addEventListener('click',save);
     $('dStaffLoad').addEventListener('click',()=>run('listDirectoryStaff',[],r=>{staff=r;renderStaff();}));
     $('dStaffAdd').addEventListener('click',()=>run('saveDirectoryStaff',[{action:'add',email:$('dEmail').value,name:$('dStaffName').value}],r=>{staff=r;renderStaff();$('dEmail').value='';$('dStaffName').value='';notice('Teacher Google account added.');}));
