@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     :root { --navy:#162D59;--navy2:#233F6D;--red:#B74B3D;--ink:#263649;--muted:#607184;--line:#DDE6EC;--cloud:#F5F8FA;--blue:#E9F2F7;--green:#27644D; }
@@ -106,8 +107,10 @@
       <div class="bar">STAFF ACCESS</div>
       <div class="content">
         <h2>Welcome to Swift English</h2>
-        <p class="note">Enter your individual staff access code. Reports are saved as PDFs to the school's configured Google Drive folder.</p>
+        <p class="note">Sign in with an authorised personal Gmail account, or use your individual staff access code. Reports are saved centrally to the school’s configured Google Drive folder.</p>
         <div id="loginError" class="alert" role="alert"></div>
+        <button type="button" class="secondary" id="googleLoginButton" style="width:100%;margin:12px 0">Continue with Google</button>
+        <p class="note" style="text-align:center;margin:10px 0 16px">Or use your individual access code</p>
         <div class="field"><label for="accessCode">Individual staff access code</label><input id="accessCode" type="password" autocomplete="current-password" placeholder="Enter your individual code"></div>
         <button type="button" id="loginButton">Open reporting portal</button>
       </div>
@@ -237,6 +240,7 @@
         if (!REPORTS_URL) throw new Error('Development environment: test backend not configured. Do not enter production credentials.');
         const actions = {
           authenticate: () => ({ action: 'authenticate', staffCode: args[0] }),
+          authenticateGoogle: () => ({ action: 'authenticateGoogle', code: args[0], verifier: args[1], nonce: args[2] }),
           listReports: () => ({ action: 'listReports', sessionToken: args[0], filters: args[1] || {} }),
           generateReport: () => ({ action: 'generateReport', report: args[0], sessionToken: args[1], options: args[2] || {} }),
           logout: () => ({ action: 'logout', sessionToken: args[0] })
@@ -391,14 +395,15 @@
       window.addEventListener('focus', checkExpiry);
       document.addEventListener('visibilitychange', checkExpiry);
       window.addEventListener('pageshow', e => { if (e.persisted && accessCode) signOut('Sign in again.'); });
-      async function login() {
-        if ($('loginButton').disabled || signingOut) return;
+      async function login(googleData) {
+        if ($('loginButton').disabled || signingOut || accessCode) return;
         const code = $('accessCode').value.trim();
-        if (!code) { message('loginError', 'Please enter your staff access code.'); return; }
+        if (!googleData && !code) { message('loginError', 'Please enter your staff access code.'); return; }
         $('loginButton').disabled = true;
+        $('googleLoginButton').disabled = true;
         message('loginError', '');
         try {
-          config = await callServer('authenticate', code);
+          config = googleData ? await callServer('authenticateGoogle', googleData.code, googleData.verifier, googleData.nonce) : await callServer('authenticate', code);
           if (!config || typeof config.sessionToken !== 'string' || !Number.isFinite(config.expiresAt) || !['admin','teacher'].includes(config.role)) throw new Error('Backend upgrade required. Contact the administrator.');
           accessCode = config.sessionToken;
           expiresAt = config.expiresAt;
@@ -414,7 +419,7 @@
           if (accessCode) { await signOut(error.message || String(error)); }
           else { config = null; message('loginError', error.message || String(error)); }
         }
-        finally { $('loginButton').disabled = false; }
+        finally { $('loginButton').disabled = false; $('googleLoginButton').disabled = false; }
       }
       function asBlob(base64) {
         const bytes = atob(base64);
@@ -589,7 +594,48 @@
           $('registerBusy').textContent = 'Could not load reports.';
         } finally { if (accessCode === requestToken) registerLoading = false; }
       }
-      $('loginButton').addEventListener('click', login);
+      // Google OIDC code flow with PKCE. The OAuth client ID is public.
+      const GOOGLE_CLIENT_ID = '663598063728-edtfdf8ejt7vb75crsd2e0v40p7sqftl.apps.googleusercontent.com';
+      const GOOGLE_REDIRECT = 'https://swiftenglish.github.io/reports-v3/';
+      const GOOGLE_PENDING = 'swift-reports-v3-oauth-pending';
+      function base64url(bytes) {
+        return btoa(String.fromCharCode(...bytes)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+      }
+      function oauthRandom() { return base64url(crypto.getRandomValues(new Uint8Array(32))); }
+      async function startGoogle() {
+        if (signingOut || accessCode || $('loginButton').disabled || $('googleLoginButton').disabled) return;
+        $('loginButton').disabled = true; $('googleLoginButton').disabled = true;
+        message('loginError', '');
+        try {
+          const verifier = oauthRandom(), state = oauthRandom(), nonce = oauthRandom();
+          const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+          sessionStorage.setItem(GOOGLE_PENDING, JSON.stringify({verifier,state,nonce,created:Date.now()}));
+          const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+          const params = {client_id:GOOGLE_CLIENT_ID,redirect_uri:GOOGLE_REDIRECT,response_type:'code',scope:'openid email',state,nonce,code_challenge:challenge,code_challenge_method:'S256',access_type:'online',prompt:'select_account'};
+          Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+          location.assign(url.href);
+        } catch (_) {
+          try { sessionStorage.removeItem(GOOGLE_PENDING); } catch (_) {}
+          $('loginButton').disabled = false; $('googleLoginButton').disabled = false;
+          message('loginError','Could not start Google sign-in. Please use your access code or try again.');
+        }
+      }
+      async function finishGoogle() {
+        const params = new URL(location.href).searchParams;
+        if (!params.has('code') && !params.has('error')) return;
+        let pending = null;
+        try { pending = JSON.parse(sessionStorage.getItem(GOOGLE_PENDING)||'null'); sessionStorage.removeItem(GOOGLE_PENDING); } catch (_) {}
+        // Remove the authorization code from the browser address before any API exchange.
+        history.replaceState(null,'',GOOGLE_REDIRECT);
+        if (!pending || !pending.state || params.get('state')!==pending.state || !Number.isFinite(pending.created) || Date.now()-pending.created>600000 || Date.now()<pending.created || params.has('error') || !params.get('code')) {
+          message('loginError','Google sign-in was cancelled or expired. Please start again.');
+          return;
+        }
+        await login({code:params.get('code'),verifier:pending.verifier,nonce:pending.nonce});
+      }
+      $('googleLoginButton').addEventListener('click', startGoogle);
+      window.addEventListener('pageshow', e=>{if(e.persisted&&!accessCode&&!signingOut){$('loginButton').disabled=false;$('googleLoginButton').disabled=false;}});
+      $('loginButton').addEventListener('click', () => login());
       $('logoutButton').addEventListener('click', () => signOut());
       $('accessCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
       $('createTab').addEventListener('click', () => setView('create'));
@@ -606,6 +652,7 @@
       });
       $('filterSearch').addEventListener('keydown', e => { if (e.key === 'Enter') loadRegister(); });
       window.addEventListener('beforeunload', revokePdf);
+      finishGoogle().catch(()=>message('loginError','Google sign-in failed. Please start again.'));
     })();
   </script>
 </body>
