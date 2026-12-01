@@ -164,6 +164,7 @@
     .progress .fill{background:var(--navy)}
     .preview-action{width:100%;margin:12px 0 0}
     #pdfPreview{width:min(980px,94vw);height:min(850px,90vh);padding:0;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:white;overflow:hidden}
+    #pdfPreview:not([open]){display:none}
     #pdfPreview[open]{display:flex;flex-direction:column}
     #pdfPreview::backdrop{background:rgba(13,25,43,.62)}
     .preview-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
@@ -184,7 +185,13 @@
     #dMetrics small{font-size:12px;color:var(--muted)}
     #dCoverage{padding:10px 12px;background:#f4f6f8;border-left:3px solid #879bb0}
     #dLoad,#dNew,#dStaffLoad{margin:12px 0}
+    .directory-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:8px;align-items:start}
+    .directory-pane{border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+    .directory-pane>h2:first-child{margin:0 0 14px!important}
+    .directory-pane .form-grid{grid-template-columns:1fr}
+    .directory-pane #dNew{margin:0 0 14px}
     #dNames{margin-top:4px}
+    @media(max-width:900px){.directory-grid{grid-template-columns:1fr}.directory-pane{padding:14px}}
     #dStudents>div,#dStaffRows>div{padding:12px 0!important}
     #dStudents>div>div:first-child,#dStaffRows>div>div:first-child{min-width:0;overflow-wrap:anywhere}
     #dHistory:not(:empty){border:1px solid var(--line);padding:14px;margin-top:12px;border-radius:6px}
@@ -209,7 +216,7 @@
 <body>
   <header class="top"><div class="top-inner">
     <img class="brand" src="logo.png" alt="Swift English School">
-    <div class="brand-title"><h1>Swift English Reports</h1><p class="subtitle">Staff portal / Progress reporting</p></div><div class="header-meta">Academic year 2026–27</div>
+    <div class="brand-title"><h1>Swift English Reports</h1><p class="subtitle">Staff portal / Progress reporting</p></div><div class="header-meta">Staff reporting workspace</div>
   </div></header>
   <main class="app">
     <div role="status" class="environment-note"><strong>TEST ENVIRONMENT</strong><span>Development v3 · Use fictitious students and test credentials only.</span></div>
@@ -614,7 +621,7 @@
           $('revisionButton').style.display = created.alreadyExists ? 'block' : 'none';
           message('savedWarning', created.warning || (created.alreadyExists ? 'A report already exists for this student, group, date and period. To save corrections, choose “Save a revised PDF”.' : ''));
           $('result').style.display = 'block';
-          if(window.matchMedia('(max-width: 800px)').matches)$('result').scrollIntoView({block:'nearest'});
+          try{if(window.matchMedia('(max-width: 800px)').matches)$('result').scrollIntoView({block:'nearest'});}catch(_){}
           $('busyStatus').textContent = created.alreadyExists ? 'Showing the existing PDF.' : 'Saved successfully.';
           if (!created.alreadyExists) {
             deleteDraft();
@@ -805,7 +812,7 @@
       $('quickApply').addEventListener('click',applyQuickAssessment);
       $('previewButton').addEventListener('click',openPreview);
       $('previewClose').addEventListener('click',closePreview);
-      $('pdfPreview').addEventListener('close',()=>{$('previewFrame').removeAttribute('src');$('previewFilename').textContent='';});
+      $('pdfPreview').addEventListener('close',()=>{if(!$('pdfPreview').open){$('previewFrame').removeAttribute('src');$('previewFilename').textContent='';}});
       $('generateButton').addEventListener('click', () => generate(false));
       $('revisionButton').addEventListener('click', () => generate(true));
       $('nextButton').addEventListener('click', nextStudent);
