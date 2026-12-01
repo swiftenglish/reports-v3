@@ -232,7 +232,7 @@
       // Static GitHub Pages frontend, direct HTTPS POST to the existing Apps Script deployment.
       // This uses a simple text/plain request to avoid a CORS preflight. The browser
       // may still block the Apps Script response if Google does not permit CORS.
-      const REPORTS_URL = ''; // Dedicated v3 test deployment only. Never use the production endpoint.
+      const REPORTS_URL = 'https://script.google.com/macros/s/AKfycbyVoBu7mNSAFA3rdnG9n9DmNnqhy2KOFAABc2zSkatfO_7A5dpAf5JSiSxh_mLWZwQ1/exec'; // Dedicated v3 test deployment only.
       async function callServer(functionName, ...args) {
         if (!REPORTS_URL) throw new Error('Development environment: test backend not configured. Do not enter production credentials.');
         const actions = {
