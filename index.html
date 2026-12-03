@@ -3,7 +3,7 @@
 <head>
   <base target="_top">
   <meta charset="UTF-8">
-  <title>Swift English | Winter Progress Reports v3 — Development</title>
+  <title>Swift English | Progress Reports</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="robots" content="noindex,nofollow">
@@ -228,7 +228,6 @@
     <div class="brand-title"><h1>Swift English Reports</h1><p class="subtitle">Staff portal / Progress reporting</p></div><div class="header-meta">Staff reporting workspace</div>
   </div></header>
   <main class="app">
-    <div role="status" class="environment-note"><strong>TEST ENVIRONMENT</strong><span>Development v3 · Use fictitious students and test credentials only.</span></div>
     <div id="login" class="card">
       <div class="bar">Staff access</div>
       <div class="content">
@@ -366,7 +365,7 @@
       // may still block the Apps Script response if Google does not permit CORS.
       const REPORTS_URL = 'https://script.google.com/macros/s/AKfycbyVoBu7mNSAFA3rdnG9n9DmNnqhy2KOFAABc2zSkatfO_7A5dpAf5JSiSxh_mLWZwQ1/exec'; // Dedicated v3 test deployment only.
       async function callServer(functionName, ...args) {
-        if (!REPORTS_URL) throw new Error('Development environment: test backend not configured. Do not enter production credentials.');
+        if (!REPORTS_URL) throw new Error('Reporting service is not configured. Contact the school administrator.');
         const actions = {
           authenticate: () => ({ action: 'authenticate', staffCode: args[0] }),
           authenticateGoogle: () => ({ action: 'authenticateGoogle', code: args[0], verifier: args[1], nonce: args[2] }),
