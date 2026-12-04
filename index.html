@@ -576,7 +576,7 @@
         const select = document.createElement('select'); select.id = 'grade-' + item.key; select.className = 'unset';
         const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.textContent = 'Select assessment'; select.appendChild(placeholder);
         config.descriptors.forEach(descriptor => {
-          const opt = document.createElement('option'); opt.value = descriptor; opt.textContent = gradeLabel(descriptor); select.appendChild(opt);
+          const opt = document.createElement('option'); opt.value = descriptor; opt.textContent = descriptor; select.appendChild(opt);
         });
         select.addEventListener('change', () => { select.classList.toggle('unset', !select.value); onEdit(); });
         row.append(label, select);
@@ -586,7 +586,7 @@
         ['engagement','language','level'].forEach(id => $(id).replaceChildren());
         $('period').value = 'Winter term';
         renderAssessmentGuide();
-        $('quickRating').replaceChildren(new Option('Choose rating',''),...config.descriptors.map(d=>new Option(gradeLabel(d),d)));
+        $('quickRating').replaceChildren(new Option('Choose rating',''),...config.descriptors.map(d=>new Option(d,d)));
         $('quickScope').value='all';$('quickStatus').textContent='';
         config.engagement.forEach(item => $('engagement').appendChild(makeDropdown(item)));
         config.language.forEach(item => $('language').appendChild(makeDropdown(item)));
