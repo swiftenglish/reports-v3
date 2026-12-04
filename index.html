@@ -8,7 +8,10 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#162D59">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Swift Reports">
   <style>
     :root { --navy:#162D59;--navy2:#233F6D;--red:#B74B3D;--ink:#263649;--muted:#607184;--line:#DDE6EC;--cloud:#F5F8FA;--blue:#E9F2F7;--green:#27644D; }
     * { box-sizing:border-box; }
@@ -220,6 +223,89 @@
     @media(max-width:800px){.layout{grid-template-columns:1fr}.aside{position:static}.tabs{gap:3px}#staffIdentity{flex:1 1 100%;margin:6px 0!important;order:4;max-width:none}.tab{padding:10px}.app{padding:0 15px}.content,.register-card .content{padding:18px}.quick-fields{grid-template-columns:1fr 1fr}.quick-fields button{grid-column:1/-1}.top-inner{padding:12px 16px}}
     @media(max-width:480px){.brand{width:58px}h1{font-size:18px}.subtitle{font-size:11px}.app{margin-top:12px;padding:0 10px}.bar{padding:14px 16px;font-size:17px}.content,.register-card .content{padding:16px}.quick-fields,.form-grid,.filter-grid,.rating-row{grid-template-columns:1fr}.rating-row{gap:5px;padding:9px 0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}.tab{font-size:12px;min-height:40px;padding:8px}.actions{padding:12px 16px}.actions button{flex:1 1 auto}.preview-header{padding:12px;flex-wrap:wrap}.preview-help{padding:10px 12px}#pdfPreview{width:96vw;height:90vh}.environment-note{gap:5px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+    /* Mobile workspace: existing controls, same session and report actions. */
+    .tab-links{display:contents}
+    .mobile-tab-icon,.mobile-tab-label,.mobile-report-dock,.mobile-open-pdf{display:none}
+    .directory-disclosure>summary{cursor:pointer;color:var(--navy);font-size:15px;font-weight:700;padding:4px 0 12px}
+    .directory-disclosure>summary:focus-visible{outline:2px solid #457caa;outline-offset:3px}
+    @media(max-width:700px){
+      :root{--phone-nav:calc(68px + env(safe-area-inset-bottom,0px));--phone-dock:72px}
+      html{scroll-padding-bottom:calc(var(--phone-nav) + var(--phone-dock) + 18px);scroll-padding-top:12px}
+      body{font-size:15px;overflow-wrap:break-word}
+      .top-inner{padding:12px max(14px,env(safe-area-inset-right,0px)) 12px max(14px,env(safe-area-inset-left,0px));gap:10px}
+      h1{font-size:19px}.subtitle{font-size:12px}.brand{width:58px}
+      .app{padding:0 12px;margin:12px auto 20px;max-width:100%}
+      #workspace{padding-bottom:calc(var(--phone-nav) + 12px);min-width:0}
+      #workspace:has(#createTab.active){padding-bottom:calc(var(--phone-nav) + var(--phone-dock) + 12px)}
+      #workspace .layout{grid-template-columns:minmax(0,1fr);gap:14px}
+      .card,.content,.field,.form-grid,.filter-grid,.rating-row,.quick-fields,.table-wrap,.directory-grid{min-width:0}
+      .content,.register-card .content{padding:16px}
+      .bar{font-size:19px;padding:15px 16px}.bar .bar-sub{font-size:13px}
+      .tabs{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding:0 0 10px;gap:8px;flex-wrap:nowrap}
+      #staffIdentity{flex:1 1 auto;min-width:0;max-width:none;order:0;margin:0!important;font-size:13px}
+      #logoutButton{flex:0 0 auto;min-height:44px;font-size:13px}
+      .tab-links{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #d5dee6;padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));height:var(--phone-nav);gap:4px;box-shadow:0 -2px 12px rgba(15,36,68,.06)}
+      .tab-links .tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px;border:0;border-radius:6px;font-size:12px;min-height:48px;color:var(--muted)}
+      .tab-links .tab.active{color:var(--navy);background:#e8eef5}
+      .tab-links .tab:disabled{opacity:.55}
+      .desktop-tab-label{display:none}.mobile-tab-icon,.mobile-tab-label{display:block}
+      .form-grid,.filter-grid,.quick-fields,.rating-row{grid-template-columns:minmax(0,1fr)}
+      .form-grid,.filter-grid{gap:14px}
+      label,.rating-row label{font-size:14px}
+      input:not([type=checkbox]),select,textarea,#dNames{font-size:16px!important;max-width:100%;min-width:0}
+      input:not([type=checkbox]),select,.rating-row select{min-height:48px;padding:10px 12px}
+      button,button.secondary{min-height:44px;font-size:14px}
+      .note,.section small,.legend{font-size:13px}
+      .section h2{font-size:16px}
+      .rating-row{gap:6px;padding:11px 0}
+      .quick-fields button{grid-column:auto}
+      .assessment-tools{padding:12px}
+      .actions{gap:8px;padding:14px 16px}
+      #generateButton{flex:1 1 100%;min-height:48px}
+      #nextButton,#resetButton{flex:1 1 0}
+      .mobile-report-dock{position:fixed;z-index:29;bottom:var(--phone-nav);left:0;right:0;display:flex;align-items:center;gap:12px;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));min-height:var(--phone-dock);background:white;border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(15,36,68,.06)}
+      .mobile-progress{flex:1;min-width:0;color:var(--navy);font-size:12px}
+      .mobile-track{height:6px;display:block;margin-top:6px;background:#dfe7ed;border-radius:5px;overflow:hidden}
+      #mobileFill{display:block;height:100%;width:0;background:var(--navy)}
+      #mobileGenerate{flex:0 0 auto;min-height:46px;max-width:54%;white-space:normal}
+      #workspace:has(input:not([type=checkbox]):focus,textarea:focus,select:focus) .mobile-report-dock{visibility:hidden}
+      .aside{position:static;padding:16px}
+      .mobile-open-pdf{display:block;margin:10px 0;padding:12px;text-align:center;border:1px solid var(--line);border-radius:5px;color:var(--navy);font-weight:700;text-decoration:none;font-size:14px}
+      .mobile-open-pdf:not([href]){display:none}
+      .download{min-height:48px;padding:14px;font-size:14px}
+      #driveLink{display:block;padding:12px 0;font-size:13px}
+      #pdfPreview{width:calc(100vw - 16px);height:85vh;height:85dvh;margin:auto}
+      .preview-header{padding:12px}.preview-header button{min-height:44px}
+      .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:11px 8px}.stat .n{font-size:22px}.stat .label{font-size:11px}
+      .table-wrap{overflow:visible;border:0}
+      .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%;min-width:0}
+      .table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      #registerRows tr{border:1px solid var(--line);border-radius:7px;margin:0 0 10px;padding:12px;background:#fff}
+      #registerRows td{display:grid;grid-template-columns:minmax(72px,.8fr) minmax(0,1.4fr);gap:8px;border:0;padding:5px 0;overflow-wrap:anywhere;font-size:13px}
+      #registerRows td::before{content:attr(data-label);font-size:12px;color:var(--muted);font-weight:500}
+      #registerRows td:first-child:not([colspan]){display:block;font-weight:700;padding:0 0 8px;margin-bottom:5px;border-bottom:1px solid var(--line);color:var(--navy)}
+      #registerRows td:first-child::before,#registerRows td[colspan]::before{display:none}
+      #registerRows td:first-child strong{font-size:16px}
+      #registerRows td:last-child:not([colspan]){display:block;margin-top:8px}
+      #registerRows td:last-child::before{display:none}
+      #registerRows td[colspan]{display:block}
+      #registerRows td a{display:block;text-align:center;border:1px solid var(--line);padding:12px;color:var(--navy);border-radius:5px;font-weight:700;font-size:14px}
+      #dMetrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      .directory-pane{padding:14px}
+      #dStudents>div,#dStaffRows>div{align-items:flex-start!important}
+      #dStudents>div>div{width:100%}
+      #dStudents>div>div:last-child{display:flex;gap:8px;flex-wrap:wrap}
+      #dStudents button{flex:1;margin:0!important}
+      #dSave,#dStaffAdd,#dLoad{width:100%}
+      #directoryView #dConfirmed{width:22px;height:22px;min-height:22px;min-width:22px;flex-basis:22px;margin-top:0}
+      #directoryView label:has(> #dConfirmed){padding:9px 0;line-height:22px}
+      #login{margin:4vh auto}
+      #login .content{padding:16px 20px 24px}
+      #login .bar{padding:20px 20px 0}
+      footer{font-size:12px;margin-top:12px}
+    }
+    @media(max-width:360px){.app{padding:0 8px}.content,.register-card .content{padding:12px}.mobile-report-dock{gap:8px}.mobile-progress{font-size:11px}#mobileGenerate{padding:9px 10px;font-size:13px}}
   </style>
 </head>
 <body>
@@ -243,9 +329,9 @@
 
     <div id="workspace">
       <nav class="tabs" aria-label="Report sections">
-        <button type="button" id="createTab" class="tab active" aria-current="page">Create Report</button>
-        <button type="button" id="registerTab" class="tab">Report Register</button>
-        <button type="button" id="directoryTab" class="tab" style="display:none">Class Lists &amp; Completion</button>
+        <div class="tab-links"><button type="button" id="createTab" class="tab active" aria-current="page" aria-label="Create report"><svg class="mobile-tab-icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 12v6M9 15h6"/></svg><span class="desktop-tab-label">Create Report</span><span class="mobile-tab-label" aria-hidden="true">Create</span></button>
+        <button type="button" id="registerTab" class="tab" aria-label="Report register"><svg class="mobile-tab-icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="desktop-tab-label">Report Register</span><span class="mobile-tab-label" aria-hidden="true">Register</span></button>
+        <button type="button" id="directoryTab" class="tab" style="display:none" aria-label="Class lists and completion"><svg class="mobile-tab-icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg><span class="desktop-tab-label">Class Lists &amp; Completion</span><span class="mobile-tab-label" aria-hidden="true">Classes</span></button></div>
         <span id="staffIdentity" class="note" style="margin-left:auto;align-self:center"></span>
         <button type="button" id="logoutButton" class="secondary">Sign out</button>
       </nav>
@@ -295,12 +381,13 @@
             <strong id="resultHeading">PDF saved</strong>
             <div class="note" id="savedName"></div>
             <div id="savedWarning" class="warning"></div>
-            <button type="button" class="secondary preview-action" id="previewButton">Preview saved PDF</button><a id="downloadLink" class="download" download>Download PDF</a>
+            <button type="button" class="secondary preview-action" id="previewButton">Preview saved PDF</button><a id="downloadLink" class="download" download>Download PDF</a><a id="mobileOpenPdf" class="secondary mobile-open-pdf" target="_blank" rel="noopener noreferrer">Open PDF in new tab</a>
             <a id="driveLink" class="textlink" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
             <button class="secondary" type="button" id="revisionButton" style="margin-top:12px;width:100%">Save a revised PDF</button>
           </div>
           <p class="note">Report filenames use Student Name - Group / Days.pdf. The bilingual grading legend is added automatically.</p>
         </aside>
+        <div class="mobile-report-dock"><div class="mobile-progress" role="progressbar" aria-label="Assessments completed" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="mobileProgress"><strong id="mobileCount">0 / 10 assessed</strong><span class="mobile-track"><span id="mobileFill"></span></span></div><button type="button" id="mobileGenerate">Generate PDF</button></div>
       </div>
 
       <section id="registerView" class="card register-card" style="display:none" aria-label="Completed report register">
@@ -326,9 +413,9 @@
             <button class="secondary" type="button" id="refreshRegister">Refresh list</button>
             <span id="registerBusy" class="note" aria-live="polite"></span>
           </div>
-          <div class="table-wrap"><table aria-label="Reports">
-            <thead><tr><th>Student</th><th>Teacher</th><th>Group / Days</th><th>Level</th><th>Report date</th><th>Generated</th><th>PDF</th></tr></thead>
-            <tbody id="registerRows"><tr><td colspan="7">Open the register to load reports.</td></tr></tbody>
+          <div class="table-wrap"><table aria-label="Reports" role="table">
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Student</th><th scope="col" role="columnheader">Teacher</th><th scope="col" role="columnheader">Group / Days</th><th scope="col" role="columnheader">Level</th><th scope="col" role="columnheader">Report date</th><th scope="col" role="columnheader">Generated</th><th scope="col" role="columnheader">PDF</th></tr></thead>
+            <tbody id="registerRows" role="rowgroup"><tr><td colspan="7">Open the register to load reports.</td></tr></tbody>
           </table></div>
           <div class="register-footer"><span id="listCount" class="note">No results loaded.</span><span class="pill">Completed reports only</span></div>
         </div>
@@ -412,6 +499,7 @@
         if (pdfUrl) URL.revokeObjectURL(pdfUrl);
         pdfUrl = null;
         $('downloadLink').removeAttribute('href');
+        $('mobileOpenPdf').removeAttribute('href');
       }
       function closePreview() {
         const dialog=$('pdfPreview');
@@ -432,6 +520,7 @@
       function clearOutput() {
         revokePdf();
         $('result').style.display = 'none';
+        $('mobileGenerate').textContent='Generate PDF';
         message('savedWarning', '');
         $('revisionButton').style.display = 'none';
       }
@@ -445,6 +534,7 @@
       }
       function setBusy(flag) {
         busy = flag;
+        $('mobileGenerate').textContent=flag?'Saving…':($('result').style.display==='block'?'View saved PDF':'Generate PDF');
         document.querySelectorAll('#createView input,#createView select,#createView button,.tabs button').forEach(node => { node.disabled = flag && node.id !== 'logoutButton'; });
       }
       function applyQuickAssessment() {
@@ -541,6 +631,9 @@
         $('summaryDetails').textContent = `${value('level')} · ${fmt(value('date'))}`;
         $('summaryGroup').textContent = value('group') || 'Not entered';
         $('summaryCount').textContent = `${done} of 10`;
+        $('mobileCount').textContent=done+' / 10 assessed';
+        $('mobileProgress').setAttribute('aria-valuenow',String(done));
+        $('mobileFill').style.width=(done*10)+'%';
         $('engagementCount').textContent=config.engagement.filter(item=>value('grade-'+item.key)).length+' of '+config.engagement.length;
         $('languageCount').textContent=config.language.filter(item=>value('grade-'+item.key)).length+' of '+config.language.length;
         $('assessmentProgress').setAttribute('aria-valuenow',String(done));
@@ -566,6 +659,7 @@
         ['notice','registerNotice','savedWarning'].forEach(id => message(id,''));
         $('registerBusy').textContent = ''; $('busyStatus').textContent = 'All ten assessments are required.';
         $('progressFill').style.width = '0%';
+        $('mobileCount').textContent='0 / 10 assessed';$('mobileFill').style.width='0%';$('mobileProgress').setAttribute('aria-valuenow','0');
         $('folderName').textContent = '';
         submissionId = null; revisionRequested = false; registerOpened = false; registerLoading = false;
         setBusy(false); setView('create');
@@ -632,7 +726,7 @@
         if (allowRevision && !revisionRequested) { submissionId = null; revisionRequested = true; }
         const report = collectReport();
         const error = validateClient(report);
-        if (error) { message('notice', error); return; }
+        if (error) { message('notice', error); if(isPhone())$('notice').scrollIntoView({block:'center'}); return; }
         const requestToken = accessCode;
         const thisSubmission = submissionId || makeId();
         submissionId = thisSubmission;
@@ -647,6 +741,7 @@
           pdfUrl = URL.createObjectURL(asBlob(created.pdfBase64));
           $('savedName').textContent = created.name;
           $('downloadLink').href = pdfUrl;
+          $('mobileOpenPdf').href=pdfUrl;
           $('downloadLink').download = created.name;
           $('driveLink').href = created.driveUrl;
           $('resultHeading').textContent = created.alreadyExists ? 'Existing report found — no new PDF saved' : 'PDF generated and saved';
@@ -664,6 +759,7 @@
           if (signingOut || accessCode !== requestToken) return;
           if (expired(ex)) { signOut('Session expired. Sign in again.'); return; }
           message('notice', ex.message || String(ex));
+          if(isPhone())$('notice').scrollIntoView({block:'center'});
           $('busyStatus').textContent = 'Please review the issue before retrying.';
         } finally { if (accessCode === requestToken) setBusy(false); }
       }
@@ -708,6 +804,7 @@
         updateSummary();
         $('student').focus();
       }
+      function isPhone(){return window.matchMedia('(max-width: 700px)').matches;}
       function setView(which) {
         if (busy) return;
         const register = which === 'register', directory = which === 'directory' && classDirectory && config && config.directoryVersion === 1;
@@ -721,6 +818,7 @@
         });
         if (register && !registerOpened) loadRegister();
         if(directory)classDirectory.open();
+        if(isPhone())window.scrollTo(0,0);
       }
       function populateFilter(id, items, label) {
         const control = $(id);
@@ -731,7 +829,9 @@
         if (items.includes(previous)) control.value = previous;
       }
       function makeCell(tr, text, strong) {
-        const td = document.createElement('td');
+        const td = document.createElement('td');td.setAttribute('role','cell');
+        const labels=['Student','Teacher','Group / Days','Level','Report date','Generated'];
+        td.dataset.label=labels[tr.children.length]||'';
         if (strong) { const b = document.createElement('strong'); b.textContent = text; td.appendChild(b); }
         else td.textContent = text;
         tr.appendChild(td);
@@ -748,18 +848,18 @@
         populateFilter('filterPeriod', options.periods, 'All periods');
         const tbody = $('registerRows'); tbody.replaceChildren();
         if (!result.rows.length) {
-          const tr = document.createElement('tr'); const td = makeCell(tr, 'No reports match the selected filters.', false);
+          const tr = document.createElement('tr');tr.setAttribute('role','row'); const td = makeCell(tr, 'No reports match the selected filters.', false);
           td.colSpan = 7; tbody.appendChild(tr);
         }
         result.rows.forEach(row => {
-          const tr = document.createElement('tr');
+          const tr = document.createElement('tr');tr.setAttribute('role','row');
           makeCell(tr, row.student, true);
           makeCell(tr, row.teacher, false);
           makeCell(tr, row.group, false);
           makeCell(tr, row.level, false);
           makeCell(tr, fmt(row.reportDate), false);
           makeCell(tr, row.generatedAt.slice(0, 10), false);
-          const td = document.createElement('td');
+          const td = document.createElement('td');td.setAttribute('role','cell');td.dataset.label='PDF';
           if (/^https:\/\/drive\.google\.com\//.test(row.driveUrl)) {
             const a = document.createElement('a'); a.href = row.driveUrl;
             a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'textlink';
@@ -846,6 +946,7 @@
       $('previewClose').addEventListener('click',closePreview);
       $('pdfPreview').addEventListener('close',()=>{if(!$('pdfPreview').open){$('previewFrame').removeAttribute('src');$('previewFilename').textContent='';}});
       $('generateButton').addEventListener('click', () => generate(false));
+      $('mobileGenerate').addEventListener('click',()=>{if(busy||signingOut||!accessCode)return;checkExpiry();if(signingOut||!accessCode)return;if($('result').style.display==='block'){$('result').scrollIntoView({block:'center'});return;}generate(false);});
       $('revisionButton').addEventListener('click', () => generate(true));
       $('nextButton').addEventListener('click', nextStudent);
       $('resetButton').addEventListener('click', resetAll);
