@@ -441,6 +441,8 @@
       let registerLoading = false;
       let registerOpened = false;
       const draftKey = 'swift-winter-v2-session-draft';
+      const sessionKey = 'swift-reports-v3-active-session';
+      let restoringSession = false;
       try { sessionStorage.removeItem(draftKey); } catch (_) {}
       const $ = id => document.getElementById(id);
       const value = id => $(id).value.trim();
@@ -459,6 +461,7 @@
           listReports: () => ({ action: 'listReports', sessionToken: args[0], filters: args[1] || {} }),
           generateReport: () => ({ action: 'generateReport', report: args[0], sessionToken: args[1], options: args[2] || {} }),
           logout: () => ({ action: 'logout', sessionToken: args[0] }),
+          resumeSession: () => ({ action: 'resumeSession', sessionToken: args[0] }),
           getDirectory: () => ({ action:'getDirectory', sessionToken:args[0], context:args[1] }),
           saveRoster: () => ({ action:'saveRoster', sessionToken:args[0], roster:args[1] }),
           directoryHistory: () => ({ action:'directoryHistory', sessionToken:args[0], student:args[1] }),
@@ -644,10 +647,13 @@
       function deleteDraft() { try { sessionStorage.removeItem(draftKey); } catch (_) {} }
       function restoreDraft() { deleteDraft(); }
       function expired(error) { return /Session expired or revoked/i.test(error && error.message || ''); }
+      function clearStoredSession(){try{sessionStorage.removeItem(sessionKey);}catch(_){}}
+      function rememberSession(){try{sessionStorage.setItem(sessionKey,JSON.stringify({token:accessCode,expiresAt}));}catch(_){}}
       async function signOut(reason) {
         if (signingOut) return;
         signingOut = true;
         const token = accessCode;
+        clearStoredSession();
         accessCode = ''; config = null; expiresAt = 0; clearTimeout(expiryTimer);
         if(classDirectory)classDirectory.clear();
         $('directoryTab').style.display='none';
@@ -682,27 +688,55 @@
       window.addEventListener('focus', checkExpiry);
       document.addEventListener('visibilitychange', checkExpiry);
       window.addEventListener('pageshow', e => { if (e.persisted && accessCode) signOut('Sign in again.'); });
+      function activateSession(next, ceiling) {
+        if (!next || typeof next.sessionToken !== 'string' || !/^[a-f0-9]{64}$/.test(next.sessionToken) ||
+            !Number.isFinite(next.expiresAt) || next.expiresAt <= Date.now() ||
+            !['admin','teacher'].includes(next.role)) throw new Error('Backend upgrade required or session expired. Sign in again.');
+        config = next;
+        accessCode = next.sessionToken;
+        expiresAt = Math.min(next.expiresAt, ceiling || next.expiresAt);
+        if (expiresAt <= Date.now()) throw new Error('Session expired. Sign in again.');
+        clearTimeout(expiryTimer);
+        expiryTimer = setTimeout(checkExpiry, Math.max(0, expiresAt - Date.now()));
+        $('accessCode').value = '';
+        initializeForm();
+        $('staffIdentity').textContent = config.staffName + (config.role === 'admin' ? ' · Administrator' : ' · Teacher');
+        $('teacher').value = config.staffName;
+        $('teacher').readOnly = config.role === 'teacher';
+        updateSummary();
+        $('login').style.display = 'none'; $('workspace').style.display = 'block';
+        $('directoryTab').style.display = classDirectory && config.directoryVersion === 1 ? '' : 'none';
+        rememberSession();
+      }
+      async function restoreSession() {
+        let saved;
+        try { saved=JSON.parse(sessionStorage.getItem(sessionKey)||'null'); } catch (_) { clearStoredSession(); return; }
+        if(!saved || typeof saved.token!=='string' || !/^[a-f0-9]{64}$/.test(saved.token) ||
+            !Number.isFinite(saved.expiresAt) || saved.expiresAt<=Date.now()){clearStoredSession();return;}
+        restoringSession=true;
+        $('loginButton').disabled=true;$('googleLoginButton').disabled=true;
+        message('loginError','Restoring your session…');
+        try {
+          const fresh=await callServer('resumeSession',saved.token);
+          if(!fresh||fresh.sessionToken!==saved.token)throw new Error('Session expired or revoked. Sign in again.');
+          activateSession(fresh,saved.expiresAt);
+          message('loginError','');
+        } catch(e) {
+          clearStoredSession();
+          if(accessCode) await signOut('Sign in again.');
+          else {config=null;message('loginError',/Unsupported operation/i.test(e.message||'')?'Sign in again. Session restoration requires the backend update.':'Your session could not be restored. Sign in again.');}
+        } finally {restoringSession=false;$('loginButton').disabled=false;$('googleLoginButton').disabled=false;}
+      }
       async function login(googleData) {
-        if ($('loginButton').disabled || signingOut || accessCode) return;
+        if ($('loginButton').disabled || restoringSession || signingOut || accessCode) return;
         const code = $('accessCode').value.trim();
         if (!googleData && !code) { message('loginError', 'Please enter your staff access code.'); return; }
         $('loginButton').disabled = true;
         $('googleLoginButton').disabled = true;
         message('loginError', '');
         try {
-          config = googleData ? await callServer('authenticateGoogle', googleData.code, googleData.verifier, googleData.nonce) : await callServer('authenticate', code);
-          if (!config || typeof config.sessionToken !== 'string' || !Number.isFinite(config.expiresAt) || !['admin','teacher'].includes(config.role)) throw new Error('Backend upgrade required. Contact the administrator.');
-          accessCode = config.sessionToken;
-          expiresAt = config.expiresAt;
-          expiryTimer = setTimeout(checkExpiry, Math.max(0, expiresAt - Date.now()));
-          $('accessCode').value = '';
-          initializeForm();
-          $('staffIdentity').textContent = config.staffName + (config.role === 'admin' ? ' · Administrator' : ' · Teacher');
-          $('teacher').value = config.staffName;
-          $('teacher').readOnly = config.role === 'teacher';
-          updateSummary();
-          $('login').style.display = 'none'; $('workspace').style.display = 'block';
-          $('directoryTab').style.display = classDirectory && config.directoryVersion === 1 ? '' : 'none';
+          const next = googleData ? await callServer('authenticateGoogle', googleData.code, googleData.verifier, googleData.nonce) : await callServer('authenticate', code);
+          activateSession(next);
         } catch (error) {
           if (accessCode) { await signOut(error.message || String(error)); }
           else { config = null; message('loginError', error.message || String(error)); }
@@ -903,7 +937,8 @@
       }
       function oauthRandom() { return base64url(crypto.getRandomValues(new Uint8Array(32))); }
       async function startGoogle() {
-        if (signingOut || accessCode || $('loginButton').disabled || $('googleLoginButton').disabled) return;
+        if (restoringSession || signingOut || accessCode || $('loginButton').disabled || $('googleLoginButton').disabled) return;
+        clearStoredSession();
         $('loginButton').disabled = true; $('googleLoginButton').disabled = true;
         message('loginError', '');
         try {
@@ -934,7 +969,7 @@
         await login({code:params.get('code'),verifier:pending.verifier,nonce:pending.nonce});
       }
       $('googleLoginButton').addEventListener('click', startGoogle);
-      window.addEventListener('pageshow', e=>{if(e.persisted&&!accessCode&&!signingOut){$('loginButton').disabled=false;$('googleLoginButton').disabled=false;}});
+      window.addEventListener('pageshow', e=>{if(e.persisted&&!accessCode&&!signingOut&&!restoringSession){$('loginButton').disabled=false;$('googleLoginButton').disabled=false;}});
       $('loginButton').addEventListener('click', () => login());
       $('logoutButton').addEventListener('click', () => signOut());
       $('accessCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
@@ -974,7 +1009,13 @@
         }
       }); } catch (_) { classDirectory=null; /* Keep report generation and login available if optional UI cannot initialise. */ }
       window.addEventListener('beforeunload', revokePdf);
-      finishGoogle().catch(()=>message('loginError','Google sign-in failed. Please start again.'));
+      const callbackParams = new URL(location.href).searchParams;
+      if(callbackParams.has('code')||callbackParams.has('error')){
+        clearStoredSession();
+        finishGoogle().catch(()=>message('loginError','Google sign-in failed. Please start again.'));
+      } else {
+        restoreSession().catch(()=>{clearStoredSession();message('loginError','Please sign in again.');});
+      }
     })();
   </script>
 </body>
