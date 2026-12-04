@@ -10,14 +10,14 @@
       '<button class="secondary" type="button" id="dLoad">Load / refresh</button><div id="dNotice" class="alert" role="status" style="display:none"></div>'+
       '<div id="dContent" hidden><div id="dMetrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:18px 0"></div>'+
       '<p id="dCoverage" class="note"></p><div class="form-grid"><div class="field"><label for="dGroupChoice">Teaching group</label><select id="dGroupChoice"></select></div><div class="field"><label for="dSearch">Find a student</label><input id="dSearch" placeholder="Search selected class"></div></div>'+
-      '<div class="directory-grid"><section class="directory-pane" aria-labelledby="rosterEditorHeading"><h2 id="rosterEditorHeading">Edit class list</h2><button type="button" class="secondary" id="dNew">New class list</button>'+
+      '<div class="directory-grid"><details class="directory-pane directory-disclosure" id="rosterEditor" open><summary id="rosterEditorHeading">Edit class list</summary><button type="button" class="secondary" id="dNew">New class list</button>'+
       '<div class="form-grid"><div class="field"><label for="dTeacher">Teacher</label><input id="dTeacher" maxlength="80"></div><div class="field"><label for="dGroup">Group / Days</label><input id="dGroup" maxlength="80"></div><div class="field"><label for="dLevel">Level</label><select id="dLevel"></select></div></div>'+
       '<div class="field"><label for="dNames">Students — one full name per line</label><textarea id="dNames" rows="7" style="width:100%;font:inherit;padding:10px;border:1px solid #DDE6EC;border-radius:6px" placeholder="Paste or type a class list"></textarea></div>'+
       '<p class="note" id="dSuggestionCount"></p><button id="dImport" type="button" class="secondary">Add known students to list</button>'+
       '<label style="display:flex;align-items:flex-start;gap:8px;margin:14px 0"><input type="checkbox" id="dConfirmed" style="width:auto;margin-top:3px"> I confirm this is the complete class list for this reporting period and date.</label>'+
       '<button type="button" id="dSave">Save class list</button><p class="note" id="dRosterNote"></p>'+
-      '</section><section class="directory-pane" aria-labelledby="studentStatusHeading"><h2 id="studentStatusHeading">Students &amp; reporting status</h2><div id="dStudents"></div><div id="dHistory"></div></section></div></div>'+
-      '<div id="dStaffPanel" hidden style="margin-top:28px;border-top:1px solid #DDE6EC;padding-top:20px"><h2>Staff access</h2><p class="note">Google teacher accounts only. Administrator accounts and fallback access codes are managed separately by the Apps Script owner. Use the primary Gmail address of each teacher. New test users may also need Google Cloud Audience approval.</p><button id="dStaffLoad" class="secondary" type="button">Load staff</button><div id="dStaffRows"></div><div class="form-grid"><div class="field"><label for="dEmail">Teacher Gmail</label><input id="dEmail" type="email" maxlength="254"></div><div class="field"><label for="dStaffName">Teacher name</label><input id="dStaffName" maxlength="80"></div></div><button id="dStaffAdd" type="button">Add teacher</button></div></div>';
+      '</details><section class="directory-pane" aria-labelledby="studentStatusHeading"><h2 id="studentStatusHeading">Students &amp; reporting status</h2><div id="dStudents"></div><div id="dHistory"></div></section></div></div>'+
+      '<div id="dStaffPanel" hidden style="margin-top:28px;border-top:1px solid #DDE6EC;padding-top:20px"><details class="directory-disclosure" id="staffDisclosure" open><summary>Staff access</summary><p class="note">Google teacher accounts only. Administrator accounts and fallback access codes are managed separately by the Apps Script owner. Use the primary Gmail address of each teacher. New staff may also need Google Cloud Audience approval.</p><button id="dStaffLoad" class="secondary" type="button">Load staff</button><div id="dStaffRows"></div><div class="form-grid"><div class="field"><label for="dEmail">Teacher Gmail</label><input id="dEmail" type="email" maxlength="254"></div><div class="field"><label for="dStaffName">Teacher name</label><input id="dStaffName" maxlength="80"></div></div><button id="dStaffAdd" type="button">Add teacher</button></details></div></div>';
     let state=null,selected=null,epoch=0,running=false,staff=[],dirty=false;
     const notice=t=>{ $('dNotice').textContent=t||'';$('dNotice').style.display=t?'block':'none'; };
     const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
@@ -25,6 +25,7 @@
     const context=()=>({period:$('dPeriod').value.trim(),date:$('dDate').value});
     const sameContext=()=>state&&state.context.period===context().period&&state.context.date===context().date;
     const config=()=>bridge.getConfig();
+    const phone=()=>window.matchMedia('(max-width: 700px)').matches;
     function lock(flag){
       running=flag;panel.querySelectorAll('button,input,select,textarea').forEach(n=>n.disabled=flag);
       if(!flag)applyLocks();
@@ -64,6 +65,7 @@
       $('dNames').value=g?g.students.map(s=>s.name).join('\n'):'';$('dConfirmed').checked=!!(g&&g.confirmed);
       $('dSuggestionCount').textContent=g?g.suggestions.length+' known student(s) not included in this period’s list. Review before adding.':'Enter a group and its students.';
       $('dRosterNote').textContent=g?(g.confirmed?'Confirmed list. ':'Not confirmed. ')+(g.unlistedCompleted?g.unlistedCompleted+' report(s) this period are outside the saved list. ':''):'A new class list is not counted until confirmed.';
+      $('rosterEditor').open=!phone()||!g;
       $('dSearch').value='';$('dHistory').replaceChildren();renderStudents();applyLocks();
     }
     function renderStudents(){
@@ -116,8 +118,8 @@
     $('dStaffLoad').addEventListener('click',()=>run('listDirectoryStaff',[],r=>{staff=r;renderStaff();}));
     $('dStaffAdd').addEventListener('click',()=>run('saveDirectoryStaff',[{action:'add',email:$('dEmail').value,name:$('dStaffName').value}],r=>{staff=r;renderStaff();$('dEmail').value='';$('dStaffName').value='';notice('Teacher Google account added.');}));
     return {
-      open(){if(!config())return;$('dStaffPanel').hidden=config().role!=='admin';if(!state){const c=bridge.getReportContext();$('dPeriod').value=c.period;$('dDate').value=c.date;load();}else if(!dirty&&sameContext())load();},
-      clear(){epoch++;running=false;dirty=false;state=null;selected=null;staff=[];panel.querySelectorAll('input,textarea,select').forEach(n=>{if(n.type==='checkbox')n.checked=false;else n.value='';n.disabled=false;});['dGroupChoice','dLevel','dMetrics','dStudents','dHistory','dStaffRows'].forEach(id=>$(id).replaceChildren());['dCoverage','dSuggestionCount','dRosterNote'].forEach(id=>$(id).textContent='');$('dContent').hidden=true;$('dStaffPanel').hidden=true;notice('');}
+      open(){if(!config())return;$('dStaffPanel').hidden=config().role!=='admin';if(!state){$('staffDisclosure').open=!phone();const c=bridge.getReportContext();$('dPeriod').value=c.period;$('dDate').value=c.date;load();}else if(!dirty&&sameContext())load();},
+      clear(){epoch++;running=false;dirty=false;state=null;selected=null;staff=[];panel.querySelectorAll('input,textarea,select').forEach(n=>{if(n.type==='checkbox')n.checked=false;else n.value='';n.disabled=false;});['dGroupChoice','dLevel','dMetrics','dStudents','dHistory','dStaffRows'].forEach(id=>$(id).replaceChildren());['dCoverage','dSuggestionCount','dRosterNote'].forEach(id=>$(id).textContent='');$('dContent').hidden=true;$('dStaffPanel').hidden=true;$('rosterEditor').open=true;$('staffDisclosure').open=true;notice('');}
     };
   };
 })();

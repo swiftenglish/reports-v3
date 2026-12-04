@@ -1,0 +1,16 @@
+{
+  "name": "Swift English Progress Reports",
+  "short_name": "Swift Reports",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#f4f6f8",
+  "theme_color": "#162D59",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "type": "image/png"
+    }
+  ]
+}
