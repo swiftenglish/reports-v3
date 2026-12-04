@@ -6,6 +6,7 @@
   <title>Swift English | Progress Reports</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -199,7 +200,7 @@
     #dNames{margin-top:4px}
     @media(max-width:900px){.directory-grid{grid-template-columns:1fr}.directory-pane{padding:14px}}
     /* Keep staff directory controls and form actions visually separated. */
-    #dStaffPanel>.form-grid{margin-top:16px;align-items:start}
+    #staffDisclosure>.form-grid{margin-top:16px;align-items:start}
     #dStaffPanel #dStaffAdd{margin-top:14px}
     #dStaffPanel #dStaffLoad{margin-bottom:4px}
     #dStaffRows:not(:empty){margin:12px 0 18px}
@@ -236,8 +237,8 @@
       .top-inner{padding:12px max(14px,env(safe-area-inset-right,0px)) 12px max(14px,env(safe-area-inset-left,0px));gap:10px}
       h1{font-size:19px}.subtitle{font-size:12px}.brand{width:58px}
       .app{padding:0 12px;margin:12px auto 20px;max-width:100%}
-      #workspace{padding-bottom:calc(var(--phone-nav) + 12px);min-width:0}
-      #workspace:has(#createTab.active){padding-bottom:calc(var(--phone-nav) + var(--phone-dock) + 12px)}
+      #workspace{padding-bottom:calc(var(--phone-nav) + var(--phone-dock) + 12px);min-width:0}
+      #workspace:has(#registerTab.active),#workspace:has(#directoryTab.active){padding-bottom:calc(var(--phone-nav) + 12px)}
       #workspace .layout{grid-template-columns:minmax(0,1fr);gap:14px}
       .card,.content,.field,.form-grid,.filter-grid,.rating-row,.quick-fields,.table-wrap,.directory-grid{min-width:0}
       .content,.register-card .content{padding:16px}
@@ -269,7 +270,7 @@
       .mobile-track{height:6px;display:block;margin-top:6px;background:#dfe7ed;border-radius:5px;overflow:hidden}
       #mobileFill{display:block;height:100%;width:0;background:var(--navy)}
       #mobileGenerate{flex:0 0 auto;min-height:46px;max-width:54%;white-space:normal}
-      #workspace:has(input:not([type=checkbox]):focus,textarea:focus,select:focus) .mobile-report-dock{visibility:hidden}
+      #workspace:has(input:not([type=checkbox]):focus,textarea:focus) .mobile-report-dock{visibility:hidden}
       .aside{position:static;padding:16px}
       .mobile-open-pdf{display:block;margin:10px 0;padding:12px;text-align:center;border:1px solid var(--line);border-radius:5px;color:var(--navy);font-weight:700;text-decoration:none;font-size:14px}
       .mobile-open-pdf:not([href]){display:none}
@@ -726,7 +727,7 @@
         if (allowRevision && !revisionRequested) { submissionId = null; revisionRequested = true; }
         const report = collectReport();
         const error = validateClient(report);
-        if (error) { message('notice', error); if(isPhone())$('notice').scrollIntoView({block:'center'}); return; }
+        if (error) { message('notice', error); if(isPhone())try{$('notice').scrollIntoView({block:'center'});}catch(_){} return; }
         const requestToken = accessCode;
         const thisSubmission = submissionId || makeId();
         submissionId = thisSubmission;
@@ -759,7 +760,7 @@
           if (signingOut || accessCode !== requestToken) return;
           if (expired(ex)) { signOut('Session expired. Sign in again.'); return; }
           message('notice', ex.message || String(ex));
-          if(isPhone())$('notice').scrollIntoView({block:'center'});
+          if(isPhone())try{$('notice').scrollIntoView({block:'center'});}catch(_){}
           $('busyStatus').textContent = 'Please review the issue before retrying.';
         } finally { if (accessCode === requestToken) setBusy(false); }
       }
