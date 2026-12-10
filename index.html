@@ -670,7 +670,7 @@
           const opt = document.createElement('option'); opt.value = level; opt.textContent = level; $('level').appendChild(opt);
         });
         $('level').value = config.defaultLevel;
-        $('date').value = config.defaultDate;
+        $('date').value = $('date').defaultValue;
         $('folderName').textContent = config.folderName;
         if (!formWired) {
           ['student','level','teacher','date','group','period'].forEach(id => {
@@ -895,7 +895,7 @@
         ['student','teacher','group'].forEach(id => $(id).value = '');
         $('teacher').value = config.staffName;
         $('level').value = config.defaultLevel;
-        $('date').value = config.defaultDate;
+        $('date').value = $('date').defaultValue;
         $('period').value = 'Winter term';
         allAssessments().forEach(item => {
           const select = $('grade-' + item.key); select.value = ''; select.classList.add('unset');
