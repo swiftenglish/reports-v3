@@ -317,6 +317,21 @@
     #installPanel #installHelp{margin-top:12px;line-height:1.55}
     #installPanel .install-caption{margin-top:9px;text-align:center;font-size:11px}
     @media(max-width:480px){#installPanel{padding:16px 20px}}
+
+    /* Staff instructions — static PDF, available before and after authentication. */
+    .staff-guide-link{display:flex;align-items:center;gap:9px;color:var(--navy);text-decoration:none;font-size:13px;font-weight:600;min-width:0}
+    .staff-guide-link>svg{flex:0 0 auto}
+    .staff-guide-link:hover{background:#edf2f7;color:var(--navy)}
+    .staff-guide-link:focus-visible{outline:2px solid #457caa;outline-offset:3px}
+    .login-guide{border:1px solid var(--line);border-radius:6px;padding:12px;margin-top:20px;min-height:54px}
+    .login-guide>span{min-width:0;flex:1}
+    .login-guide strong,.login-guide small{display:block}
+    .login-guide small{font-size:12px;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.4}
+    .workspace-guide{padding:9px 10px;border-radius:5px;min-height:40px;white-space:nowrap;flex-shrink:0}
+    .workspace-guide>svg{width:17px;height:17px}
+    @media(min-width:1050px){.workspace-guide{margin-left:10px}}
+    @media(max-width:700px){.workspace-guide{padding:8px;min-height:44px;font-size:13px}#staffIdentity{overflow-wrap:anywhere}}
+    @media(max-width:360px){.workspace-guide{padding:6px;gap:5px;font-size:12px}.workspace-guide>svg{width:15px;height:15px}}
   </style>
   <script>
     (function installUI(win,doc,nav){
@@ -386,7 +401,7 @@
         <button type="button" class="secondary google-signin" id="googleLoginButton"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.91 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.27 5.48-4.76 7.18l7.73 6C44.42 38.05 46.98 31.9 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59a14.41 14.41 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
         <details class="fallback-access" id="fallbackAccess"><summary>Use an individual access code instead</summary>
         <div class="field"><label for="accessCode">Individual staff access code</label><input id="accessCode" type="password" autocomplete="current-password" placeholder="Enter your individual code"></div>
-        <button type="button" id="loginButton">Open reporting portal</button></details><p class="login-privacy">Authorised school staff only. Student reports are confidential.</p>
+        <button type="button" id="loginButton">Open reporting portal</button></details><a class="staff-guide-link login-guide" href="assets/staff-guide.pdf" target="_blank" rel="noopener noreferrer" aria-label="Staff quick-start guide (PDF, opens in a new tab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></svg><span><strong>Staff quick-start guide</strong><small>Creating and managing reports · PDF</small></span><svg class="guide-external" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M19 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></a><p class="login-privacy">Authorised school staff only. Student reports are confidential.</p>
       </div>
       </div>
       <section id="installPanel" class="card" aria-labelledby="installTitle" hidden>
@@ -406,6 +421,7 @@
         <button type="button" id="registerTab" class="tab" aria-label="Report register"><svg class="mobile-tab-icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="desktop-tab-label">Report Register</span><span class="mobile-tab-label" aria-hidden="true">Register</span></button>
         <button type="button" id="directoryTab" class="tab" style="display:none" aria-label="Class lists and completion"><svg class="mobile-tab-icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg><span class="desktop-tab-label">Class Lists &amp; Completion</span><span class="mobile-tab-label" aria-hidden="true">Classes</span></button></div>
         <span id="staffIdentity" class="note" style="margin-left:auto;align-self:center"></span>
+        <a class="staff-guide-link workspace-guide" href="assets/staff-guide.pdf" target="_blank" rel="noopener noreferrer" aria-label="Staff quick-start guide (PDF, opens in a new tab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h6"/></svg><span>Staff guide</span></a>
         <button type="button" id="logoutButton" class="secondary">Sign out</button>
       </nav>
 
