@@ -11,7 +11,7 @@
       '<div id="dContent" hidden><div id="dMetrics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin:18px 0"></div>'+
       '<p id="dCoverage" class="note"></p><div class="form-grid"><div class="field"><label for="dGroupChoice">Teaching group</label><select id="dGroupChoice"></select></div><div class="field"><label for="dSearch">Find a student</label><input id="dSearch" placeholder="Search selected class"></div></div>'+
       '<div class="directory-grid"><details class="directory-pane directory-disclosure" id="rosterEditor" open><summary id="rosterEditorHeading">Edit class list</summary><button type="button" class="secondary" id="dNew">New class list</button>'+
-      '<div class="form-grid"><div class="field"><label for="dTeacher">Teacher</label><input id="dTeacher" maxlength="80"></div><div class="field"><label for="dGroup">Group / Days</label><input id="dGroup" maxlength="80"></div><div class="field"><label for="dLevel">Level</label><select id="dLevel"></select></div></div>'+
+      '<div class="form-grid"><div class="field"><label for="dTeacher">Teacher</label><select id="dTeacher" required><option value="">Choose teacher</option></select></div><div class="field"><label for="dGroup">Group / Days</label><input id="dGroup" maxlength="80"></div><div class="field"><label for="dLevel">Level</label><select id="dLevel"></select></div></div>'+
       '<div class="field"><label for="dNames">Students — one full name per line</label><textarea id="dNames" rows="7" style="width:100%;font:inherit;padding:10px;border:1px solid #DDE6EC;border-radius:6px" placeholder="Paste or type a class list"></textarea></div>'+
       '<p class="note" id="dSuggestionCount"></p><button id="dImport" type="button" class="secondary">Add known students to list</button>'+
       '<label style="display:flex;align-items:flex-start;gap:8px;margin:14px 0"><input type="checkbox" id="dConfirmed" style="width:auto;margin-top:3px"> I confirm this is the complete class list for this reporting period and date.</label>'+
@@ -32,7 +32,7 @@
     }
     function applyLocks(){
       const g=current();
-      $('dTeacher').readOnly=!!g||config()?.role==='teacher';$('dGroup').readOnly=!!g;$('dLevel').disabled=running||!!g;
+      $('dTeacher').disabled=running||!!g||config()?.role==='teacher';$('dGroup').readOnly=!!g;$('dLevel').disabled=running||!!g;
       $('dImport').disabled=running||!g||!g.suggestions.length;
       $('dSave').disabled=running||!sameContext();
     }
@@ -61,7 +61,7 @@
     }
     function editor(){
       const g=current(), c=config();dirty=false;$('dGroupChoice').value=selected||'';
-      $('dTeacher').value=g?g.teacher:c.staffName;$('dGroup').value=g?g.group:'';$('dLevel').replaceChildren(...c.levels.map(l=>new Option(l,l)));$('dLevel').value=g?g.level:c.defaultLevel;
+      bridge.populateTeacherControl($('dTeacher'),g?g.teacher:c.staffName,!!g);$('dGroup').value=g?g.group:'';$('dLevel').replaceChildren(...c.levels.map(l=>new Option(l,l)));$('dLevel').value=g?g.level:c.defaultLevel;
       $('dNames').value=g?g.students.map(s=>s.name).join('\n'):'';$('dConfirmed').checked=!!(g&&g.confirmed);
       $('dSuggestionCount').textContent=g?g.suggestions.length+' known student(s) not included in this period’s list. Review before adding.':'Enter a group and its students.';
       $('dRosterNote').textContent=g?(g.confirmed?'Confirmed list. ':'Not confirmed. ')+(g.unlistedCompleted?g.unlistedCompleted+' report(s) this period are outside the saved list. ':''):'A new class list is not counted until confirmed.';
@@ -93,6 +93,7 @@
     }
     function save(){
       if(!sameContext()){notice('Load the selected period and date before saving.');return;}
+      if(!$('dTeacher').value){notice('Choose a teacher from the staff list.');return;}
       const g=current(), names=$('dNames').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean), confirmed=$('dConfirmed').checked;
       if(confirmed&&!confirm('Confirm that the list includes every expected student in this class for this reporting date?'))return;
       const payload={...state.context,teacher:$('dTeacher').value,group:$('dGroup').value,level:$('dLevel').value,names,confirmed,revision:g?g.revision:0};
@@ -104,7 +105,7 @@
     }
     function renderStaff(){
       const root=$('dStaffRows');root.replaceChildren();
-      staff.forEach(a=>{const row=el('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #DDE6EC;padding:10px 0';const info=el('div');info.append(el('strong',a.name),el('div',a.email+' · '+a.role+' · '+(a.enabled?'Enabled':'Disabled')));info.lastChild.className='note';row.append(info);if(a.role==='teacher')row.append(button(a.enabled?'Disable Google access':'Enable Google access',()=>{if(confirm((a.enabled?'Disable':'Enable')+' Google sign-in for '+a.name+'? Fallback access codes are separate.'))run('saveDirectoryStaff',[{action:'toggle',email:a.email,enabled:!a.enabled}],r=>{staff=r;renderStaff();notice('Staff access updated.');});}));root.append(row);});
+      staff.forEach(a=>{const row=el('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #DDE6EC;padding:10px 0';const info=el('div');info.append(el('strong',a.name),el('div',a.email+' · '+a.role+' · '+(a.enabled?'Enabled':'Disabled')));info.lastChild.className='note';row.append(info);if(a.role==='teacher')row.append(button(a.enabled?'Disable Google access':'Enable Google access',()=>{if(confirm((a.enabled?'Disable':'Enable')+' Google sign-in for '+a.name+'? Fallback access codes are separate.'))run('saveDirectoryStaff',[{action:'toggle',email:a.email,enabled:!a.enabled}],r=>{bridge.setStaff(r);notice('Staff access updated.');});}));root.append(row);});
     }
     $('dLoad').addEventListener('click',load);
     $('dGroupChoice').addEventListener('change',()=>{if(!confirmDiscard()){$('dGroupChoice').value=selected||'';return;}selected=$('dGroupChoice').value||null;editor();});
@@ -115,11 +116,12 @@
     ['dTeacher','dGroup','dLevel','dConfirmed'].forEach(id=>$(id).addEventListener('change',()=>{dirty=true;}));
     ['dPeriod','dDate'].forEach(id=>$(id).addEventListener('input',()=>{applyLocks();if(state){$('dContent').hidden=!sameContext();notice(sameContext()?'':'Period or date changed. Load it to view the correct class lists and metrics.');}}));
     $('dSave').addEventListener('click',save);
-    $('dStaffLoad').addEventListener('click',()=>run('listDirectoryStaff',[],r=>{staff=r;renderStaff();}));
-    $('dStaffAdd').addEventListener('click',()=>run('saveDirectoryStaff',[{action:'add',email:$('dEmail').value,name:$('dStaffName').value}],r=>{staff=r;renderStaff();$('dEmail').value='';$('dStaffName').value='';notice('Teacher Google account added.');}));
+    $('dStaffLoad').addEventListener('click',()=>run('listDirectoryStaff',[],r=>{bridge.setStaff(r);}));
+    $('dStaffAdd').addEventListener('click',()=>run('saveDirectoryStaff',[{action:'add',email:$('dEmail').value,name:$('dStaffName').value}],r=>{bridge.setStaff(r);$('dEmail').value='';$('dStaffName').value='';notice('Teacher Google account added.');}));
     return {
+      setStaff(rows){if(config()?.role!=='admin')return;staff=rows;renderStaff();const g=current(),control=$('dTeacher'),before=control.value;bridge.populateTeacherControl(control,g?g.teacher:before||config().staffName,!!g);applyLocks();},
       open(){if(!config())return;$('dStaffPanel').hidden=config().role!=='admin';if(!state){$('staffDisclosure').open=!phone();const c=bridge.getReportContext();$('dPeriod').value=c.period;$('dDate').value=c.date;load();}else if(!dirty&&sameContext())load();},
-      clear(){epoch++;running=false;dirty=false;state=null;selected=null;staff=[];panel.querySelectorAll('input,textarea,select').forEach(n=>{if(n.type==='checkbox')n.checked=false;else n.value='';n.disabled=false;});['dGroupChoice','dLevel','dMetrics','dStudents','dHistory','dStaffRows'].forEach(id=>$(id).replaceChildren());['dCoverage','dSuggestionCount','dRosterNote'].forEach(id=>$(id).textContent='');$('dContent').hidden=true;$('dStaffPanel').hidden=true;$('rosterEditor').open=true;$('staffDisclosure').open=true;notice('');}
+      clear(){epoch++;running=false;dirty=false;state=null;selected=null;staff=[];panel.querySelectorAll('input,textarea,select').forEach(n=>{if(n.type==='checkbox')n.checked=false;else n.value='';n.disabled=false;});['dGroupChoice','dTeacher','dLevel','dMetrics','dStudents','dHistory','dStaffRows'].forEach(id=>$(id).replaceChildren());['dCoverage','dSuggestionCount','dRosterNote'].forEach(id=>$(id).textContent='');$('dContent').hidden=true;$('dStaffPanel').hidden=true;$('rosterEditor').open=true;$('staffDisclosure').open=true;notice('');}
     };
   };
 })();
