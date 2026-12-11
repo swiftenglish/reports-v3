@@ -433,7 +433,7 @@
             <div class="form-grid">
               <div class="field"><label for="student">Student name <span class="req">*</span></label><input type="text" id="student" maxlength="100" placeholder="Student's full name" required></div>
               <div class="field"><label for="level">Level <span class="req">*</span></label><select id="level"></select></div>
-              <div class="field"><label for="teacher">Teacher <span class="req">*</span></label><input type="text" id="teacher" maxlength="80" placeholder="Teacher's name" required></div>
+              <div class="field"><label for="teacher">Teacher <span class="req">*</span></label><select id="teacher" required><option value="">Choose teacher</option></select><small id="teacherStaffStatus" class="note" role="status" hidden></small><button id="refreshTeacherStaff" type="button" class="secondary" hidden style="margin-top:5px;padding:5px 8px;min-height:0;font-size:12px">Refresh staff</button></div>
               <div class="field"><label for="date">Report date <span class="req">*</span></label><input id="date" type="date" value="2027-01-12" required></div>
               <div class="field"><label for="group">Group / Days <span class="req">*</span></label><input id="group" maxlength="80" placeholder="e.g. C2 (86) - Fri" required></div>
               <div class="field"><label for="period">Reporting period <span class="req">*</span></label><input id="period" maxlength="70" value="Winter term" required></div>
@@ -513,7 +513,7 @@
     </div>
     <footer>Swift English School · Internal staff use · Student reports are confidential</footer>
   </main>
-  <script src="directory.js"></script>
+  <script src="directory.js?v=2"></script>
   <script>
     (function () {
       'use strict';
@@ -524,6 +524,7 @@
       let signingOut = false;
       let formWired = false;
       let config = null;
+      let staffDirectory = [], staffRequest = 0, staffLoading = false, staffLoadError = false;
       let pdfUrl = null;
       let submissionId = null;
       let busy = false;
@@ -582,6 +583,71 @@
         }
         return payload.result;
       }
+      // Only authenticated, enabled staff are offered for new teacher selections.
+      // Historical class identities are retained only when explicitly opening an existing class.
+      function staffTeacherNames(rows) {
+        const names = new Map();
+        for (const row of Array.isArray(rows) ? rows : []) {
+          if (!row || row.enabled !== true || !['admin','teacher'].includes(row.role) || typeof row.name !== 'string') continue;
+          const name = row.name.trim();
+          if (!name) continue;
+          const key = name.normalize('NFKC').toLocaleLowerCase();
+          if (!names.has(key)) names.set(key, name);
+        }
+        return [...names.values()].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+      }
+      function populateTeacherControl(control, preferred, historical = false) {
+        const own = config?.staffName || '';
+        const name = typeof preferred === 'string' ? preferred : '';
+        const list = config?.role === 'teacher' ? (own ? [own] : []) : staffTeacherNames(staffDirectory);
+        control.replaceChildren(new Option('Choose teacher',''), ...list.map(n=>new Option(n,n)));
+        delete control.dataset.historical;
+        const match = list.find(n=>n===name);
+        if (config?.role === 'teacher') control.value = own;
+        else if (match) control.value = match;
+        else if (historical && name) {
+          control.add(new Option(name+' (historical)',name));
+          control.dataset.historical = name;
+          control.value = name;
+        } else control.value = '';
+      }
+      function updateTeacherLock(){
+        $('teacher').disabled = busy || config?.role === 'teacher' || (staffLoading && !staffDirectory.length);
+        $('refreshTeacherStaff').hidden = config?.role !== 'admin';
+        $('refreshTeacherStaff').disabled = busy || staffLoading;
+        $('teacherStaffStatus').hidden = config?.role !== 'admin' || (!staffLoading && !staffLoadError && staffTeacherNames(staffDirectory).length>0);
+        $('teacherStaffStatus').textContent = staffLoading ? 'Loading staff names…' : staffLoadError ? 'Could not refresh staff. Select Refresh staff to retry.' : 'No enabled staff names are available.';
+      }
+      function setTeacherStaff(rows) {
+        if(config?.role!=='admin'||!Array.isArray(rows))return;
+        staffRequest++;staffLoading=false;staffLoadError=false;staffDirectory=rows;
+        const control=$('teacher'), previous=control.value, historical=control.dataset.historical===previous && !!previous;
+        populateTeacherControl(control,previous,historical);
+        if(!previous&&!control.value&&staffTeacherNames(rows).includes(config.staffName))control.value=config.staffName;
+        if(classDirectory)classDirectory.setStaff(rows);
+        updateTeacherLock();
+        if(previous!==control.value&&!busy&&config)onEdit();
+      }
+      async function refreshTeacherStaff(){
+        if(config?.role!=='admin'||!accessCode||staffLoading)return;
+        const token=accessCode,request=++staffRequest;
+        staffLoading=true;staffLoadError=false;updateTeacherLock();
+        try{
+          const rows=await callServer('listDirectoryStaff',token);
+          if(token!==accessCode||request!==staffRequest||config?.role!=='admin')return;
+          if(!Array.isArray(rows))throw Error('Invalid staff list.');
+          setTeacherStaff(rows);
+        }catch(e){
+          if(token!==accessCode||request!==staffRequest||config?.role!=='admin')return;
+          if(expired(e)){signOut('Session expired. Sign in again.');return;}
+          staffLoading=false;staffLoadError=true;updateTeacherLock();
+        }
+      }
+      $('refreshTeacherStaff').addEventListener('click',refreshTeacherStaff);
+      $('teacher').addEventListener('change',()=>{
+        const c=$('teacher'),historical=c.dataset.historical;
+        if(historical&&c.value!==historical)populateTeacherControl(c,c.value);
+      });
       function makeId() {
         if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
         return 'report-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
@@ -628,6 +694,7 @@
         busy = flag;
         $('mobileGenerate').textContent=flag?'Saving…':($('result').style.display==='block'?'View saved PDF':'Generate PDF');
         document.querySelectorAll('#createView input,#createView select,#createView button,.tabs button').forEach(node => { node.disabled = flag && node.id !== 'logoutButton'; });
+        updateTeacherLock();
       }
       function applyQuickAssessment() {
         checkExpiry();if(busy||signingOut||!config||!accessCode)return;
@@ -744,6 +811,7 @@
         const token = accessCode;
         clearStoredSession();
         accessCode = ''; config = null; expiresAt = 0; clearTimeout(expiryTimer);
+        staffRequest++;staffDirectory=[];staffLoading=false;staffLoadError=false;$('teacher').replaceChildren(new Option('Choose teacher',''));delete $('teacher').dataset.historical;
         if(classDirectory)classDirectory.clear();
         $('directoryTab').style.display='none';
         clearOutput(); deleteDraft();
@@ -790,12 +858,13 @@
         $('accessCode').value = '';
         initializeForm();
         $('staffIdentity').textContent = config.staffName + (config.role === 'admin' ? ' · Administrator' : ' · Teacher');
-        $('teacher').value = config.staffName;
-        $('teacher').readOnly = config.role === 'teacher';
+        populateTeacherControl($('teacher'),config.staffName);
+        updateTeacherLock();
         updateSummary();
         $('login').style.display = 'none'; $('workspace').style.display = 'block';
         $('directoryTab').style.display = classDirectory && config.directoryVersion === 1 ? '' : 'none';
         rememberSession();
+        if(config.role==='admin')refreshTeacherStaff();
       }
       async function restoreSession() {
         let saved;
@@ -909,7 +978,8 @@
       function resetAll() {
         if (busy || !confirm('Reset all report fields, including teacher and group?')) return;
         ['student','teacher','group'].forEach(id => $(id).value = '');
-        $('teacher').value = config.staffName;
+        populateTeacherControl($('teacher'),config.staffName);
+        updateTeacherLock();
         $('level').value = config.defaultLevel;
         $('date').value = $('date').defaultValue;
         $('period').value = 'Winter term';
@@ -1084,6 +1154,8 @@
       let classDirectory = null;
       try { if(typeof window.createClassDirectory==='function') classDirectory = window.createClassDirectory({
         getConfig:()=>config,
+        populateTeacherControl,
+        setStaff:setTeacherStaff,
         getReportContext:()=>({period:value('period'),date:value('date')}),
         call:(action,...args)=>{checkExpiry();if(!accessCode||signingOut)throw new Error('Session expired or revoked. Sign in again.');return callServer(action,accessCode,...args);},
         expired:expired,
@@ -1091,8 +1163,8 @@
         useStudent:data=>{
           if(busy||signingOut||!config)return;
           if((value('student')||allAssessments().some(item=>value('grade-'+item.key)))&&$('result').style.display!=='block'&&!confirm('Replace this report form? Unsaved entries will be lost.'))return;
-          ['student','teacher','group','level','period','date'].forEach(id=>{$(id).value=data[id];});
-          if(config.role==='teacher')$('teacher').value=config.staffName;
+          ['student','group','level','period','date'].forEach(id=>{$(id).value=data[id];});
+          populateTeacherControl($('teacher'),data.teacher,true);updateTeacherLock();
           allAssessments().forEach(item=>{const select=$('grade-'+item.key);select.value='';select.classList.add('unset');});
           onEdit();setView('create');$('student').focus();
         }
