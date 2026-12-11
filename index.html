@@ -433,7 +433,7 @@
             <div class="form-grid">
               <div class="field"><label for="student">Student name <span class="req">*</span></label><input type="text" id="student" maxlength="100" placeholder="Student's full name" required></div>
               <div class="field"><label for="level">Level <span class="req">*</span></label><select id="level"></select></div>
-              <div class="field"><label for="teacher">Teacher <span class="req">*</span></label><select id="teacher" required><option value="">Choose teacher</option></select><small id="teacherStaffStatus" class="note" role="status" hidden></small><button id="refreshTeacherStaff" type="button" class="secondary" hidden style="margin-top:5px;padding:5px 8px;min-height:0;font-size:12px">Refresh staff</button></div>
+              <div class="field"><label for="teacher">Teacher <span class="req">*</span></label><input type="text" id="teacher" readonly aria-describedby="teacherIdentityNote" autocomplete="off"><small id="teacherIdentityNote" class="note">Filled automatically from your sign-in.</small></div>
               <div class="field"><label for="date">Report date <span class="req">*</span></label><input id="date" type="date" value="2027-01-12" required></div>
               <div class="field"><label for="group">Group / Days <span class="req">*</span></label><input id="group" maxlength="80" placeholder="e.g. C2 (86) - Fri" required></div>
               <div class="field"><label for="period">Reporting period <span class="req">*</span></label><input id="period" maxlength="70" value="Winter term" required></div>
@@ -524,7 +524,8 @@
       let signingOut = false;
       let formWired = false;
       let config = null;
-      let staffDirectory = [], staffRequest = 0, staffLoading = false, staffLoadError = false;
+      let staffDirectory = [], staffRequest = 0, staffLoading = false;
+      let reportTeacher = '';
       let pdfUrl = null;
       let submissionId = null;
       let busy = false;
@@ -611,27 +612,26 @@
           control.value = name;
         } else control.value = '';
       }
-      function updateTeacherLock(){
-        $('teacher').disabled = busy || config?.role === 'teacher' || (staffLoading && !staffDirectory.length);
-        $('refreshTeacherStaff').hidden = config?.role !== 'admin';
-        $('refreshTeacherStaff').disabled = busy || staffLoading;
-        $('teacherStaffStatus').hidden = config?.role !== 'admin' || (!staffLoading && !staffLoadError && staffTeacherNames(staffDirectory).length>0);
-        $('teacherStaffStatus').textContent = staffLoading ? 'Loading staff names…' : staffLoadError ? 'Could not refresh staff. Select Refresh staff to retry.' : 'No enabled staff names are available.';
+      // Direct reports use the authenticated staff identity. Administrators may
+      // retain the owner of an existing class when opening a report from that class.
+      function setReportTeacher(classTeacher = '') {
+        const own = config?.staffName || '';
+        reportTeacher = config?.role === 'admin' && typeof classTeacher === 'string' && classTeacher.trim()
+          ? classTeacher.trim() : own;
+        $('teacher').value = reportTeacher;
+        $('teacherIdentityNote').textContent = reportTeacher !== own
+          ? 'Teacher assigned to the selected class.'
+          : 'Filled automatically from your sign-in.';
       }
       function setTeacherStaff(rows) {
         if(config?.role!=='admin'||!Array.isArray(rows))return;
-        staffRequest++;staffLoading=false;staffLoadError=false;staffDirectory=rows;
-        const control=$('teacher'), previous=control.value, historical=control.dataset.historical===previous && !!previous;
-        populateTeacherControl(control,previous,historical);
-        if(!previous&&!control.value&&staffTeacherNames(rows).includes(config.staffName))control.value=config.staffName;
+        staffRequest++;staffLoading=false;staffDirectory=rows;
         if(classDirectory)classDirectory.setStaff(rows);
-        updateTeacherLock();
-        if(previous!==control.value&&!busy&&config)onEdit();
       }
       async function refreshTeacherStaff(){
         if(config?.role!=='admin'||!accessCode||staffLoading)return;
         const token=accessCode,request=++staffRequest;
-        staffLoading=true;staffLoadError=false;updateTeacherLock();
+        staffLoading=true;
         try{
           const rows=await callServer('listDirectoryStaff',token);
           if(token!==accessCode||request!==staffRequest||config?.role!=='admin')return;
@@ -640,14 +640,10 @@
         }catch(e){
           if(token!==accessCode||request!==staffRequest||config?.role!=='admin')return;
           if(expired(e)){signOut('Session expired. Sign in again.');return;}
-          staffLoading=false;staffLoadError=true;updateTeacherLock();
+          staffLoading=false;
+          // The administrator can retry via Load staff in Class Lists & Completion.
         }
       }
-      $('refreshTeacherStaff').addEventListener('click',refreshTeacherStaff);
-      $('teacher').addEventListener('change',()=>{
-        const c=$('teacher'),historical=c.dataset.historical;
-        if(historical&&c.value!==historical)populateTeacherControl(c,c.value);
-      });
       function makeId() {
         if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
         return 'report-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2);
@@ -694,7 +690,6 @@
         busy = flag;
         $('mobileGenerate').textContent=flag?'Saving…':($('result').style.display==='block'?'View saved PDF':'Generate PDF');
         document.querySelectorAll('#createView input,#createView select,#createView button,.tabs button').forEach(node => { node.disabled = flag && node.id !== 'logoutButton'; });
-        updateTeacherLock();
       }
       function applyQuickAssessment() {
         checkExpiry();if(busy||signingOut||!config||!accessCode)return;
@@ -756,7 +751,7 @@
         $('date').value = $('date').defaultValue;
         $('folderName').textContent = config.folderName;
         if (!formWired) {
-          ['student','level','teacher','date','group','period'].forEach(id => {
+          ['student','level','date','group','period'].forEach(id => {
             $(id).addEventListener('input', onEdit);
             $(id).addEventListener('change', onEdit);
           });
@@ -769,13 +764,13 @@
         const assessments = {};
         allAssessments().forEach(item => { assessments[item.key] = value('grade-' + item.key); });
         return {
-          student:value('student'),teacher:value('teacher'),group:value('group'),
+          student:value('student'),teacher:config?.role === 'admin' ? reportTeacher : (config?.staffName || ''),group:value('group'),
           period:value('period'),date:value('date'),level:value('level'),assessments
         };
       }
       function validateClient(report) {
         if (!report.student) return 'Please enter the student name.';
-        if (!report.teacher) return 'Please enter the teacher name.';
+        if (!report.teacher) return 'Your staff name is unavailable. Sign out and sign in again.';
         if (!report.group) return 'Please enter the group / days. It is required for the PDF filename.';
         if (!report.level) return 'Please select a level.';
         if (!report.date) return 'Please select a report date.';
@@ -811,7 +806,7 @@
         const token = accessCode;
         clearStoredSession();
         accessCode = ''; config = null; expiresAt = 0; clearTimeout(expiryTimer);
-        staffRequest++;staffDirectory=[];staffLoading=false;staffLoadError=false;$('teacher').replaceChildren(new Option('Choose teacher',''));delete $('teacher').dataset.historical;
+        staffRequest++;staffDirectory=[];staffLoading=false;setReportTeacher();
         if(classDirectory)classDirectory.clear();
         $('directoryTab').style.display='none';
         clearOutput(); deleteDraft();
@@ -848,7 +843,7 @@
       function activateSession(next, ceiling) {
         if (!next || typeof next.sessionToken !== 'string' || !/^[a-f0-9]{64}$/.test(next.sessionToken) ||
             !Number.isFinite(next.expiresAt) || next.expiresAt <= Date.now() ||
-            !['admin','teacher'].includes(next.role)) throw new Error('Backend upgrade required or session expired. Sign in again.');
+            !['admin','teacher'].includes(next.role) || typeof next.staffName !== 'string' || !next.staffName.trim()) throw new Error('Your staff identity is unavailable or your session has expired. Sign in again.');
         config = next;
         accessCode = next.sessionToken;
         expiresAt = Math.min(next.expiresAt, ceiling || next.expiresAt);
@@ -858,8 +853,7 @@
         $('accessCode').value = '';
         initializeForm();
         $('staffIdentity').textContent = config.staffName + (config.role === 'admin' ? ' · Administrator' : ' · Teacher');
-        populateTeacherControl($('teacher'),config.staffName);
-        updateTeacherLock();
+        setReportTeacher();
         updateSummary();
         $('login').style.display = 'none'; $('workspace').style.display = 'block';
         $('directoryTab').style.display = classDirectory && config.directoryVersion === 1 ? '' : 'none';
@@ -976,10 +970,9 @@
         $('student').focus();
       }
       function resetAll() {
-        if (busy || !confirm('Reset all report fields, including teacher and group?')) return;
-        ['student','teacher','group'].forEach(id => $(id).value = '');
-        populateTeacherControl($('teacher'),config.staffName);
-        updateTeacherLock();
+        if (busy || !confirm('Reset the report fields and return to your own teacher name?')) return;
+        ['student','group'].forEach(id => $(id).value = '');
+        setReportTeacher();
         $('level').value = config.defaultLevel;
         $('date').value = $('date').defaultValue;
         $('period').value = 'Winter term';
@@ -1164,7 +1157,7 @@
           if(busy||signingOut||!config)return;
           if((value('student')||allAssessments().some(item=>value('grade-'+item.key)))&&$('result').style.display!=='block'&&!confirm('Replace this report form? Unsaved entries will be lost.'))return;
           ['student','group','level','period','date'].forEach(id=>{$(id).value=data[id];});
-          populateTeacherControl($('teacher'),data.teacher,true);updateTeacherLock();
+          setReportTeacher(data.teacher);
           allAssessments().forEach(item=>{const select=$('grade-'+item.key);select.value='';select.classList.add('unset');});
           onEdit();setView('create');$('student').focus();
         }
