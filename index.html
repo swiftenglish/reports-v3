@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <base target="_top">
   <meta charset="UTF-8">
@@ -332,6 +332,9 @@
     @media(min-width:1050px){.workspace-guide{margin-left:10px}}
     @media(max-width:700px){.workspace-guide{padding:8px;min-height:44px;font-size:13px}#staffIdentity{overflow-wrap:anywhere}}
     @media(max-width:360px){.workspace-guide{padding:6px;gap:5px;font-size:12px}.workspace-guide>svg{width:15px;height:15px}}
+    #sessionWarning{position:sticky;top:0;z-index:40;margin:0 auto;padding:10px 16px;max-width:1120px;background:#fff9ec;color:#69490d;border:1px solid #edcc91;font-size:14px;line-height:1.45}
+    #sessionWarning[hidden]{display:none}
+    html:has(#sessionWarning:not([hidden])){scroll-padding-top:90px}
   </style>
   <script>
     (function installUI(win,doc,nav){
@@ -390,6 +393,7 @@
     <img class="brand" src="logo.png" alt="Swift English School">
     <div class="brand-title"><h1>Swift English Reports</h1><p class="subtitle">Staff portal / Progress reporting</p></div><div class="header-meta">Staff reporting workspace</div>
   </div></header>
+  <div id="sessionWarning" role="alert" hidden></div>
   <main class="app">
     <div id="login">
       <div class="card">
@@ -513,13 +517,14 @@
     </div>
     <footer>Swift English School · Internal staff use · Student reports are confidential</footer>
   </main>
-  <script src="directory.js?v=2"></script>
+  <script src="directory.js?v=3"></script>
   <script>
     (function () {
       'use strict';
       let accessCode = ''; // session token only after sign-in
       let expiresAt = 0;
       let expiryTimer = null;
+      let reportDirty = false, classDirty = false, unloadGuardActive = false;
       let revisionRequested = false;
       let signingOut = false;
       let formWired = false;
@@ -562,9 +567,14 @@
         if (!Object.prototype.hasOwnProperty.call(actions, functionName)) {
           throw new Error('Unsupported server operation.');
         }
-        let response;
+        const write = ['generateReport','saveRoster','saveDirectoryStaff'].includes(functionName);
+        const timeout = functionName === 'logout' ? 2500 : write ? 90000 : 30000;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
+        let response, payload;
         try {
           response = await fetch(REPORTS_URL, {
+            signal: controller.signal,
             method: 'POST',
             mode: 'cors',
             credentials: 'omit',
@@ -573,14 +583,18 @@
             cache: 'no-store',
             redirect: 'follow'
           });
-        } catch (error) {
-          throw new Error('Could not read the response from Google Apps Script. If login works at the direct Apps Script link, check the browser console for a CORS error.');
-        }
-        let payload;
-        try { payload = await response.json(); }
-        catch (error) { throw new Error('Google Apps Script returned an unreadable response. Check that Api.gs is deployed and review the browser console.'); }
+          payload = await response.json();
+          if (!payload || typeof payload.ok !== 'boolean') throw new Error('Invalid response');
+        } catch (_) {
+          const prefix = controller.signal.aborted ? 'The request timed out. ' : 'The reporting service could not be reached or returned an unreadable response. ';
+          throw new Error(prefix + (write
+            ? (functionName === 'generateReport'
+              ? 'The report may have been saved. Check the register before changing the form; retry the unchanged report if necessary.'
+              : 'The change may have been saved. Reload the current information before trying again.')
+            : 'Try again, or contact the school administrator if the problem continues.'));
+        } finally { clearTimeout(timer); }
         if (!response.ok || !payload.ok) {
-          throw new Error(payload.error || 'The report service could not complete the request.');
+          throw new Error(typeof payload.error === 'string' && payload.error ? payload.error : 'The report service could not complete the request.');
         }
         return payload.result;
       }
@@ -678,16 +692,33 @@
         message('savedWarning', '');
         $('revisionButton').style.display = 'none';
       }
+      function protectUnsaved(e) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+      function syncUnloadGuard() {
+        const needed = !!accessCode && (reportDirty || classDirty || busy);
+        if (needed === unloadGuardActive) return;
+        if (needed) window.addEventListener('beforeunload', protectUnsaved);
+        else window.removeEventListener('beforeunload', protectUnsaved);
+        unloadGuardActive = needed;
+      }
+      function setReportDirty(flag) {
+        reportDirty = flag;
+        syncUnloadGuard();
+      }
       function onEdit() {
         if (busy || signingOut || !config) return;
         submissionId = null;
         revisionRequested = false;
+        setReportDirty(true);
         clearOutput();
         updateSummary();
         saveDraft();
       }
       function setBusy(flag) {
         busy = flag;
+        syncUnloadGuard();
         $('mobileGenerate').textContent=flag?'Saving…':($('result').style.display==='block'?'View saved PDF':'Generate PDF');
         document.querySelectorAll('#createView input,#createView select,#createView button,.tabs button').forEach(node => { node.disabled = flag && node.id !== 'logoutButton'; });
       }
@@ -803,9 +834,12 @@
       async function signOut(reason) {
         if (signingOut) return;
         signingOut = true;
+        if (reason && (reportDirty || classDirty || busy)) reason += ' Unsaved entries were cleared. If a save was in progress, check the register or class list after signing in.';
         const token = accessCode;
         clearStoredSession();
         accessCode = ''; config = null; expiresAt = 0; clearTimeout(expiryTimer);
+        reportDirty = false; classDirty = false; syncUnloadGuard();
+        $('sessionWarning').hidden = true; $('sessionWarning').textContent = '';
         staffRequest++;staffDirectory=[];staffLoading=false;setReportTeacher();
         if(classDirectory)classDirectory.clear();
         $('directoryTab').style.display='none';
@@ -819,7 +853,7 @@
         $('progressFill').style.width = '0%';
         $('mobileCount').textContent='0 / 10 assessed';$('mobileFill').style.width='0%';$('mobileProgress').setAttribute('aria-valuenow','0');
         $('folderName').textContent = '';
-        submissionId = null; revisionRequested = false; registerOpened = false; registerLoading = false;
+        submissionId = null; revisionRequested = false; registerOpened = false; setRegisterLoading(false);
         setBusy(false); setView('create');
         ['summaryStudent','summaryDetails','summaryGroup','summaryCount','readyStatus','staffIdentity','savedName','statTotal','statMatched','statGroups','listCount'].forEach(id => { $(id).textContent = ''; });
         $('workspace').style.display = 'none';
@@ -828,7 +862,7 @@
         $('loginButton').disabled = true;
         message('loginError', reason || 'Signing out…');
         // Clear the screen immediately; revocation is attempted even if the network is unavailable.
-        try { if (token) await Promise.race([callServer('logout', token), new Promise(resolve => setTimeout(resolve, 2500))]); } catch (_) {}
+        try { if (token) await callServer('logout', token); } catch (_) {}
         signingOut = false;
         $('loginButton').disabled = false;
         message('loginError', reason || '');
@@ -836,7 +870,23 @@
         $('quickStatus').textContent='';
         $('googleLoginButton').focus();
       }
-      function checkExpiry() { if (accessCode && Date.now() >= expiresAt) signOut('Session expired. Sign in again.'); }
+      function checkExpiry() {
+        clearTimeout(expiryTimer);
+        if (!accessCode) return;
+        const remaining = expiresAt - Date.now();
+        if (remaining <= 0) { signOut('Session expired. Sign in again.'); return; }
+        const warning = $('sessionWarning');
+        const text = remaining <= 60000
+          ? 'Your session expires within one minute. Save your work now.'
+          : remaining <= 300000
+            ? 'Your session expires within five minutes. Save reports and class lists before signing in again.'
+            : '';
+        if (warning.textContent !== text) warning.textContent = text;
+        warning.hidden = !text;
+        const nextCheck = remaining > 300000 ? remaining - 300000
+          : remaining > 60000 ? remaining - 60000 : remaining;
+        expiryTimer = setTimeout(checkExpiry, Math.max(1, nextCheck));
+      }
       window.addEventListener('focus', checkExpiry);
       document.addEventListener('visibilitychange', checkExpiry);
       window.addEventListener('pageshow', e => { if (e.persisted && accessCode) signOut('Sign in again.'); });
@@ -848,8 +898,7 @@
         accessCode = next.sessionToken;
         expiresAt = Math.min(next.expiresAt, ceiling || next.expiresAt);
         if (expiresAt <= Date.now()) throw new Error('Session expired. Sign in again.');
-        clearTimeout(expiryTimer);
-        expiryTimer = setTimeout(checkExpiry, Math.max(0, expiresAt - Date.now()));
+        checkExpiry();
         $('accessCode').value = '';
         initializeForm();
         $('staffIdentity').textContent = config.staffName + (config.role === 'admin' ? ' · Administrator' : ' · Teacher');
@@ -896,7 +945,9 @@
         finally { $('loginButton').disabled = false; $('googleLoginButton').disabled = false; }
       }
       function asBlob(base64) {
-        const bytes = atob(base64);
+        let bytes;
+        try { bytes = atob(base64); } catch (_) { throw new Error('The saved PDF could not be read. Check the register; retry the unchanged report if needed.'); }
+        if (!bytes.startsWith('%PDF-')) throw new Error('The saved PDF could not be read. Check the register; retry the unchanged report if needed.');
         const chunks = [];
         for (let offset = 0; offset < bytes.length; offset += 32768) {
           const slice = bytes.slice(offset, offset + 32768);
@@ -907,8 +958,8 @@
         return new Blob(chunks, {type:'application/pdf'});
       }
       async function generate(allowRevision) {
-        if (busy || signingOut) return;
-        checkExpiry(); if (signingOut) return;
+        if (busy || signingOut || !accessCode || !config) return;
+        checkExpiry(); if (signingOut || !accessCode) return;
         if (allowRevision && !revisionRequested) { submissionId = null; revisionRequested = true; }
         const report = collectReport();
         const error = validateClient(report);
@@ -923,19 +974,24 @@
         try {
           const created = await callServer('generateReport', report, requestToken, {submissionId:thisSubmission,allowRevision:revisionRequested});
           if (signingOut || accessCode !== requestToken) return;
-          submissionId = null; revisionRequested = false;
+          // Keep the submission identity until the entire response has been processed.
+          if (!created || typeof created.pdfBase64 !== 'string' || typeof created.name !== 'string') throw new Error('The saved report response is incomplete. Check the register; retry the unchanged report if needed.');
           pdfUrl = URL.createObjectURL(asBlob(created.pdfBase64));
           $('savedName').textContent = created.name;
           $('downloadLink').href = pdfUrl;
           $('mobileOpenPdf').href=pdfUrl;
           $('downloadLink').download = created.name;
-          $('driveLink').href = created.driveUrl;
+          const driveLink = $('driveLink');
+          if (typeof created.driveUrl === 'string' && /^https:\/\/drive\.google\.com\//.test(created.driveUrl)) { driveLink.href = created.driveUrl; driveLink.style.display = ''; }
+          else { driveLink.removeAttribute('href'); driveLink.style.display = 'none'; }
           $('resultHeading').textContent = created.alreadyExists ? 'Existing report found — no new PDF saved' : 'PDF generated and saved';
           $('revisionButton').style.display = created.alreadyExists ? 'block' : 'none';
           message('savedWarning', created.warning || (created.alreadyExists ? 'A report already exists for this student, group, date and period. To save corrections, choose “Save a revised PDF”.' : ''));
           $('result').style.display = 'block';
           try{if(window.matchMedia('(max-width: 800px)').matches)$('result').scrollIntoView({block:'nearest'});}catch(_){}
           $('busyStatus').textContent = created.alreadyExists ? 'Showing the existing PDF.' : 'Saved successfully.';
+          submissionId = null; revisionRequested = false;
+          setReportDirty(!!created.alreadyExists);
           if (!created.alreadyExists) {
             deleteDraft();
             $('rememberDraft').checked = false;
@@ -944,6 +1000,7 @@
         } catch (ex) {
           if (signingOut || accessCode !== requestToken) return;
           if (expired(ex)) { signOut('Session expired. Sign in again.'); return; }
+          registerOpened = false; // A lost response does not prove a save failed.
           message('notice', ex.message || String(ex));
           if(isPhone())try{$('notice').scrollIntoView({block:'center'});}catch(_){}
           $('busyStatus').textContent = 'Please review the issue before retrying.';
@@ -951,10 +1008,7 @@
       }
       function nextStudent() {
         if (busy) return;
-        const student = value('student');
-        const hasGrades = allAssessments().some(item => value('grade-' + item.key));
-        if ((student || hasGrades) && $('result').style.display !== 'block' &&
-            !confirm('Clear this student and their assessments? Unsaved entries will be lost.')) return;
+        if (reportDirty && !confirm('Clear this student and their assessments? Unsaved entries will be lost.')) return;
         $('student').value = '';
         allAssessments().forEach(item => {
           const select = $('grade-' + item.key); select.value = ''; select.classList.add('unset');
@@ -965,6 +1019,7 @@
         $('quickStatus').textContent='';
         message('notice', '');
         $('busyStatus').textContent = 'Ready for the next student.';
+        setReportDirty(false);
         saveDraft();
         updateSummary();
         $('student').focus();
@@ -987,6 +1042,7 @@
         $('quickRating').value='';$('quickScope').value='all';$('quickStatus').textContent='';
         deleteDraft();
         $('rememberDraft').checked = false;
+        setReportDirty(false);
         updateSummary();
         $('student').focus();
       }
@@ -1012,7 +1068,8 @@
         control.replaceChildren();
         const first = new Option(label, ''); control.add(first);
         items.forEach(item => control.add(new Option(item, item)));
-        if (items.includes(previous)) control.value = previous;
+        if (previous && !items.includes(previous)) control.add(new Option(previous, previous));
+        control.value = previous;
       }
       function makeCell(tr, text, strong) {
         const td = document.createElement('td');td.setAttribute('role','cell');
@@ -1056,11 +1113,20 @@
         });
         $('listCount').textContent = `Showing ${result.shown} of ${result.matched} matching reports${result.shown < result.matched ? ' — use filters to narrow results.' : '.'}`;
       }
+      function setRegisterLoading(flag) {
+        registerLoading = flag;
+        $('registerView').setAttribute('aria-busy', String(flag));
+        document.querySelectorAll('#registerView input,#registerView select,#registerView button').forEach(node => { node.disabled = flag; });
+      }
       async function loadRegister() {
-        if (registerLoading || signingOut) return;
-        checkExpiry(); if (signingOut) return;
+        if (registerLoading || signingOut || !accessCode) return;
+        checkExpiry(); if (signingOut || !accessCode) return;
         const requestToken = accessCode;
-        registerLoading = true;
+        setRegisterLoading(true);
+        registerOpened = false;
+        $('registerRows').replaceChildren();
+        ['statTotal','statMatched','statGroups'].forEach(id => { $(id).textContent = '—'; });
+        $('listCount').textContent = 'Loading reports…';
         $('registerBusy').textContent = 'Loading reports...';
         message('registerNotice', '');
         const filters = {
@@ -1077,8 +1143,11 @@
           if (signingOut || accessCode !== requestToken) return;
           if (expired(e)) { signOut('Session expired. Sign in again.'); return; }
           message('registerNotice', e.message || String(e));
+          $('registerRows').replaceChildren();
+          ['statTotal','statMatched','statGroups'].forEach(id => { $(id).textContent = '—'; });
+          $('listCount').textContent = 'No results loaded.';
           $('registerBusy').textContent = 'Could not load reports.';
-        } finally { if (accessCode === requestToken) registerLoading = false; }
+        } finally { if (accessCode === requestToken) setRegisterLoading(false); }
       }
       // Google OIDC code flow with PKCE. The OAuth client ID is public.
       const GOOGLE_CLIENT_ID = '663598063728-edtfdf8ejt7vb75crsd2e0v40p7sqftl.apps.googleusercontent.com';
@@ -1123,7 +1192,10 @@
       $('googleLoginButton').addEventListener('click', startGoogle);
       window.addEventListener('pageshow', e=>{if(e.persisted&&!accessCode&&!signingOut&&!restoringSession){$('loginButton').disabled=false;$('googleLoginButton').disabled=false;}});
       $('loginButton').addEventListener('click', () => login());
-      $('logoutButton').addEventListener('click', () => signOut());
+      $('logoutButton').addEventListener('click', () => {
+        if ((reportDirty || classDirty || busy) && !confirm('Sign out? Unsaved entries will be lost. If a save is in progress, check the register or class list after signing in.')) return;
+        signOut();
+      });
       $('accessCode').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
       $('createTab').addEventListener('click', () => setView('create'));
       $('registerTab').addEventListener('click', () => setView('register'));
@@ -1147,6 +1219,7 @@
       let classDirectory = null;
       try { if(typeof window.createClassDirectory==='function') classDirectory = window.createClassDirectory({
         getConfig:()=>config,
+        onDirtyChange:flag=>{classDirty=flag;syncUnloadGuard();},
         populateTeacherControl,
         setStaff:setTeacherStaff,
         getReportContext:()=>({period:value('period'),date:value('date')}),
@@ -1155,14 +1228,14 @@
         signOut:()=>signOut('Session expired. Sign in again.'),
         useStudent:data=>{
           if(busy||signingOut||!config)return;
-          if((value('student')||allAssessments().some(item=>value('grade-'+item.key)))&&$('result').style.display!=='block'&&!confirm('Replace this report form? Unsaved entries will be lost.'))return;
+          if(reportDirty&&!confirm('Replace this report form? Unsaved entries will be lost.'))return;
           ['student','group','level','period','date'].forEach(id=>{$(id).value=data[id];});
           setReportTeacher(data.teacher);
           allAssessments().forEach(item=>{const select=$('grade-'+item.key);select.value='';select.classList.add('unset');});
           onEdit();setView('create');$('student').focus();
         }
       }); } catch (_) { classDirectory=null; /* Keep report generation and login available if optional UI cannot initialise. */ }
-      window.addEventListener('beforeunload', revokePdf);
+      window.addEventListener('pagehide', revokePdf);
       const callbackParams = new URL(location.href).searchParams;
       if(callbackParams.has('code')||callbackParams.has('error')){
         clearStoredSession();
