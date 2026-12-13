@@ -31,7 +31,7 @@
     .tab { background:white;color:var(--navy);border:1px solid #C8D5DF; }
     .tab.active { background:var(--navy);color:white;border-color:var(--navy); }
     .section { margin:24px 0 15px;padding-bottom:8px;border-bottom:2px solid var(--blue);display:flex;align-items:center;justify-content:space-between;gap:12px; }
-    .section h2 { margin:0;font-size:15px;color:var(--navy); }
+    .section h3 { margin:0;font-size:15px;color:var(--navy); }
     .section small { color:var(--muted);font-size:11px; }
     .form-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
     .field { display:flex;flex-direction:column;gap:5px; }
@@ -54,8 +54,6 @@
     button.green { background:var(--green); }
     .note { font-size:11px;color:var(--muted);line-height:1.6; }
     .aside { padding:20px;position:sticky;top:20px; }
-    .kicker { font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--red);text-transform:uppercase; }
-    .aside h3 { margin:5px 0 10px;color:var(--navy);font-size:17px; }
     .info { padding:11px 0;border-top:1px solid var(--line); }
     .info .label { color:var(--muted);font-size:11px; }
     .info .value { color:var(--navy);font-size:13px;margin-top:2px;font-weight:700;word-break:break-word; }
@@ -99,7 +97,7 @@
     @media(max-width:480px) { .top-inner { padding:15px; } .app { padding:0 12px;margin-top:15px; } .content { padding:16px; } .form-grid,.filter-grid { grid-template-columns:1fr; } .rating-row { grid-template-columns:1fr;gap:6px; } .actions { padding:15px; } .brand { width:62px; } h1 { font-size:19px; } .stats { grid-template-columns:1fr 1fr; } }
 
     /* Stage 3 — school-branded, responsive staff workspace */
-    :root{--surface:#fff;--line:#dce3e9;--cloud:#f5f7f9;--ink:#243447;--muted:#586778;--blue:#ecf1f6}
+    :root{--surface:#fff;--line:#dce3e9;--cloud:#f5f7f9;--ink:#243447;--muted:#586778;--blue:#ecf1f6;--control-border:#75869a;--focus:#2e6596;--radius-control:6px;--radius-panel:12px}
     body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f4f6f8;font-size:14px}
     .top{border-bottom:1px solid var(--line);box-shadow:none}
     .top-inner{max-width:1360px;padding:12px 28px;gap:15px}
@@ -111,14 +109,14 @@
     .app{max-width:1360px;margin:18px auto 36px;padding:0 28px}
     .environment-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-left:3px solid #b68b3d;background:#f9f4e8;padding:9px 13px;margin:0 0 18px;font-size:12px;color:#684c1a}
     .environment-note strong{font-size:10px;letter-spacing:.07em}
-    .card{border-radius:8px;box-shadow:none}
-    .bar{background:white;color:var(--navy);font-size:18px;letter-spacing:-.35px;padding:18px 22px 14px;border-bottom:1px solid var(--line);font-weight:730}
-    .bar .bar-sub{display:block;color:var(--muted);font-size:12px;font-weight:400;opacity:1;letter-spacing:0;margin:3px 0 0}
-    .content,.register-card .content{padding:20px 22px 22px}
+    .card{border-radius:var(--radius-panel);box-shadow:none}
+    .bar{background:var(--surface);color:var(--navy);font-size:19px;letter-spacing:-.3px;padding:20px 24px 16px;border-bottom:1px solid var(--line);font-weight:700;margin:0;line-height:1.35}
+    .bar .bar-sub{display:block;color:var(--muted);font-size:13px;font-weight:400;opacity:1;letter-spacing:0;margin:4px 0 0}
+    .content,.register-card .content{padding:22px 24px 24px}
     #login{max-width:410px;margin:6vh auto 8vh}
-    #login .bar{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:0;padding:24px 28px 0}
-    #login .content{padding:12px 28px 28px}
-    #login h2{font-size:24px;letter-spacing:-.5px;line-height:1.25}
+    #login .bar{font-size:14px;letter-spacing:0;color:var(--navy);padding:16px 28px;border-bottom:1px solid var(--line)}
+    #login .content{padding:24px 28px 28px}
+    #login h2{font-size:23px;letter-spacing:-.4px;line-height:1.25}
     #login .note{font-size:13px;margin:10px 0 20px}
     #login .google-signin{display:flex;justify-content:center;align-items:center;gap:12px;min-height:48px;color:#233347;border-color:#bbc9d7;margin:4px 0 0;font-size:14px}
     #login .google-signin:hover:not(:disabled){background:#f3f6fa;filter:none}
@@ -127,41 +125,56 @@
     .fallback-access .field{margin-top:16px}
     .login-privacy{font-size:11px;color:var(--muted);margin:22px 0 0}
     .tabs{gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;padding:0 0 8px;align-items:center}
-    .tab{border:0;border-bottom:3px solid transparent;border-radius:5px 5px 0 0;background:transparent;color:var(--muted);font-size:13px;padding:12px 15px}
-    .tab.active{background:#e8eef5;color:var(--navy);border-color:var(--navy)}
+    .tab{border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:var(--muted);font-size:13px;padding:11px 13px;min-height:44px}
+    .tab.active{background:#e8eef5;color:var(--navy);border-color:#b9c9da;font-weight:700}
     .tab:hover:not(:disabled){background:#edf1f5;color:var(--navy);filter:none}
+    .tab.active:hover:not(:disabled){background:#dce6f1}
+    .tab:disabled{background:transparent;color:#647286;border-color:transparent;cursor:not-allowed}
+    .tab.active:disabled{background:#e8eef5;border-color:#b9c9da}
     #staffIdentity{font-size:12px;max-width:250px;overflow-wrap:anywhere}
     #logoutButton{padding:9px 13px}
     .layout{grid-template-columns:minmax(0,1fr) 300px;gap:20px}
     .aside{top:12px;padding:20px}
-    .kicker{color:var(--muted);font-size:10px;letter-spacing:.1em}
-    .aside h3{font-size:18px;letter-spacing:-.3px}
-    .form-grid{gap:14px 18px}
-    label{font-size:12px;color:#34465a}
-    input,select,textarea{font:inherit;font-size:13px;color:var(--ink);border:1px solid #bdcbd7;border-radius:5px;background:#fff}
-    input,select{min-height:40px;padding:8px 11px}
+    .aside h2{margin:0;color:var(--navy);font-size:17px;line-height:1.4;font-weight:700}
+    #readyStatus{font-size:13px;font-weight:600;color:var(--muted);margin:5px 0 16px}
+    .form-grid{gap:16px 18px}
+    label{font-size:13px;color:#34465a;line-height:1.4}
+    input,select,textarea{font:inherit;font-size:14px;color:var(--ink);border:1px solid var(--control-border);border-radius:var(--radius-control);background:var(--surface);caret-color:var(--navy)}
+    input::placeholder,textarea::placeholder,select.unset{color:var(--muted);opacity:1}
+    input:disabled,select:disabled,textarea:disabled{background:var(--cloud);color:var(--muted);cursor:not-allowed;opacity:1}
+    input:not([type=checkbox]):not(:disabled):not([readonly]):hover,select:not(:disabled):hover,textarea:not(:disabled):hover{border-color:var(--navy2)}
+    input,select{min-height:42px;padding:9px 11px}
     input[readonly]{background:#f3f5f7;color:#526174}
     textarea{resize:vertical;max-width:100%}
-    input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #457caa;outline-offset:2px}
-    button{border-radius:5px;min-height:39px;padding:9px 14px;font-size:13px;transition:background .12s}
+    input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+    ::selection{background:#dce6f1;color:var(--navy)}
+    a.textlink{text-underline-offset:3px}
+    a.textlink:hover{color:var(--navy);text-decoration-thickness:2px}
+    button{border-radius:var(--radius-control);min-height:42px;padding:10px 14px;font-size:13px;line-height:1.35;transition:background .15s ease,border-color .15s ease,color .15s ease}
+    button:disabled{background:#637487;color:white;cursor:not-allowed}
+    button.secondary{border-color:var(--control-border)}
+    button.secondary:disabled{border-color:var(--line);color:var(--muted)}
     button:hover:not(:disabled){filter:none;background:var(--navy2)}
     button.secondary:hover:not(:disabled){background:#eef3f8;color:var(--navy)}
-    .note{font-size:12px;line-height:1.5}
+    .note{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
     .section{border-bottom:1px solid var(--line);margin:22px 0 8px;padding:0 0 10px}
-    .section h2{font-size:15px;font-weight:700}
+    .section h3{font-size:15px;font-weight:700}
     .section small{font-size:12px;font-variant-numeric:tabular-nums}
     .grades{gap:0}
     .rating-row{padding:7px 0;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
-    .rating-row label{font-size:13px;font-weight:550}
-    .rating-row select{min-height:37px}
-    .rating-row select:not(.unset){background:#f1f6fa;border-color:#aabed2}
+    .rating-row label{font-size:14px;font-weight:550;min-width:0}
+    .rating-row select{min-height:42px}
+    .rating-row select:not(.unset):not(:disabled){background:#f1f6fa;border-color:var(--control-border)}
     .assessment-tools{margin:22px 0 12px;border:1px solid var(--line);border-radius:6px;padding:14px;background:#f8fafc}
     .assessment-tools strong{font-size:13px;color:var(--navy)}
     .assessment-tools p{margin:4px 0 10px}
     .quick-fields{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto;gap:10px;align-items:end}
     #quickStatus{margin:8px 0 0;min-height:0}
     #quickStatus:empty{display:none}
-    .actions{padding:14px 22px;background:#f9fafb}
+    .actions{padding:16px 24px;background:#f9fafb}
+    #resetButton{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+    #resetButton:hover:not(:disabled){background:#edf1f5;color:var(--navy)}
+    #resetButton:disabled{color:var(--muted);text-decoration:none}
     .actions #busyStatus{flex-basis:100%}
     .legend{border:1px solid var(--line);background:#fafbfc;margin-top:18px;font-size:12px}
     .progress .fill{background:var(--navy)}
@@ -175,21 +188,27 @@
     .preview-header p{margin:4px 0 0;overflow-wrap:anywhere}
     #previewFrame{border:0;display:block;flex:1;min-height:0;width:100%;background:#eef1f4}
     .preview-help{padding:10px 20px;margin:0}
-    .stats{gap:12px}
-    .stat{background:#fff;border-radius:6px;padding:15px 18px}
-    .stat .n{font-size:28px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+    .stats,#dMetrics{gap:0;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--cloud);overflow:hidden}
+    .stat,#dMetrics>div{background:transparent;border:0;border-radius:0;padding:14px 16px;min-width:0}
+    .stat+.stat,#dMetrics>div+div{border-left:1px solid var(--line)}
+    .stat .n,#dMetrics>div>strong{font-size:26px;letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1.3;color:var(--navy);font-weight:700;overflow-wrap:anywhere}
+    .stat .label,#dMetrics small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
     th{background:#eef2f6}
-    td,th{font-size:12px;padding:10px 12px}
+    td,th{font-size:13px;padding:12px 12px}
+    td{overflow-wrap:anywhere}
+    td strong{font-size:13px}
     .table-wrap{border:1px solid var(--line);border-radius:5px}
-    #directoryView h2{font-size:16px;color:var(--navy);letter-spacing:-.25px}
+    #directoryView h2:not(.bar){font-size:16px;color:var(--navy);letter-spacing:-.25px}
     #directoryView .content>.form-grid{max-width:620px}
-    #dMetrics>div{background:white!important;padding:16px!important;border-radius:6px!important}
-    #dMetrics>div>strong{font-variant-numeric:tabular-nums}
-    #dMetrics small{font-size:12px;color:var(--muted)}
-    #dCoverage{padding:10px 12px;background:#f4f6f8;border-left:3px solid #879bb0}
+    #dMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 12px}
+    #dMetrics>div>strong{display:block;margin-top:3px}
+    #dCoverage{padding:0 0 14px;border-bottom:1px solid var(--line);margin:0 0 18px}
+    #dNotice[data-kind="success"]{background:#f2faf5;color:var(--green);border-color:#c5e2d3}
+    #dNotice[data-kind="info"]{background:#f1f5f9;color:var(--navy);border-color:#c4d2df}
     #dLoad,#dNew,#dStaffLoad{margin:12px 0}
-    .directory-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:8px;align-items:start}
-    .directory-pane{border:1px solid var(--line);border-radius:6px;padding:18px;min-width:0}
+    .directory-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px;padding-top:20px;border-top:1px solid var(--line);align-items:start}
+    .directory-pane{border:0;border-radius:0;padding:0;min-width:0}
+    .directory-pane+.directory-pane{border-left:1px solid var(--line);padding-left:24px}
     .directory-pane>h2:first-child{margin:0 0 14px!important}
     .directory-pane .form-grid{grid-template-columns:1fr}
     .directory-pane #dNew{margin:0 0 14px}
@@ -197,7 +216,7 @@
     #directoryView #dConfirmed{appearance:auto;-webkit-appearance:checkbox;width:17px;min-width:17px;height:17px;min-height:17px;padding:0;flex:0 0 17px;margin:2px 0 0;accent-color:var(--navy);cursor:pointer}
     #directoryView label:has(> #dConfirmed){line-height:21px;cursor:pointer}
     #dNames{margin-top:4px}
-    @media(max-width:900px){.directory-grid{grid-template-columns:1fr}.directory-pane{padding:14px}}
+    @media(max-width:900px){.directory-grid{grid-template-columns:1fr}.directory-pane+.directory-pane{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}}
     /* Keep staff directory controls and form actions visually separated. */
     #staffDisclosure>.form-grid{margin-top:16px;align-items:start}
     #dStaffPanel #dStaffAdd{margin-top:14px}
@@ -213,7 +232,7 @@
       #workspace{grid-template-columns:220px minmax(0,1fr);column-gap:22px;align-items:start}
       #workspace[style*="display: block"]{display:grid!important}
       .tabs{grid-column:1;grid-row:1;position:sticky;top:15px;flex-direction:column;align-items:stretch;background:transparent;border-bottom:0;border-right:1px solid var(--line);padding:4px 16px 12px 0;margin:0;gap:4px}
-      .tab{text-align:left;border-bottom:0;border-left:3px solid transparent;border-radius:0 5px 5px 0;padding:12px 10px;min-height:46px}
+      .tab{text-align:left;padding:11px 12px;min-height:46px}
       #staffIdentity{margin:22px 0 8px!important;align-self:stretch!important;padding:12px 10px 0;border-top:1px solid var(--line)}
       #logoutButton{text-align:left;margin:0 0 0 10px}
       #createView,#registerView,#directoryView{grid-column:2;grid-row:1;min-width:0}
@@ -221,7 +240,7 @@
     @media(max-width:1250px) and (min-width:1050px){#workspace{grid-template-columns:190px minmax(0,1fr);gap:16px}.layout{grid-template-columns:minmax(0,1fr) 245px;gap:14px}.content{padding:18px}.quick-fields{grid-template-columns:1fr 1fr}.quick-fields button{grid-column:1/-1}}
     @media(max-width:1049px){.layout{grid-template-columns:minmax(0,1fr) 260px}.header-meta{display:none}.app{padding:0 20px}}
     @media(max-width:800px){.layout{grid-template-columns:1fr}.aside{position:static}.tabs{gap:3px}#staffIdentity{flex:1 1 100%;margin:6px 0!important;order:4;max-width:none}.tab{padding:10px}.app{padding:0 15px}.content,.register-card .content{padding:18px}.quick-fields{grid-template-columns:1fr 1fr}.quick-fields button{grid-column:1/-1}.top-inner{padding:12px 16px}}
-    @media(max-width:480px){.brand{width:58px}h1{font-size:18px}.subtitle{font-size:11px}.app{margin-top:12px;padding:0 10px}.bar{padding:14px 16px;font-size:17px}.content,.register-card .content{padding:16px}.quick-fields,.form-grid,.filter-grid,.rating-row{grid-template-columns:1fr}.rating-row{gap:5px;padding:9px 0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:12px}.tab{font-size:12px;min-height:40px;padding:8px}.actions{padding:12px 16px}.actions button{flex:1 1 auto}.preview-header{padding:12px;flex-wrap:wrap}.preview-help{padding:10px 12px}#pdfPreview{width:96vw;height:90vh}.environment-note{gap:5px}}
+    @media(max-width:480px){.brand{width:58px}h1{font-size:18px}.subtitle{font-size:11px}.app{margin-top:12px;padding:0 10px}.bar{padding:14px 16px;font-size:17px}.content,.register-card .content{padding:16px}.quick-fields,.form-grid,.filter-grid,.rating-row{grid-template-columns:1fr}.rating-row{gap:5px;padding:9px 0}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:12px}.tab{font-size:12px;min-height:40px;padding:8px}.actions{padding:12px 16px}.actions button{flex:1 1 auto}.preview-header{padding:12px;flex-wrap:wrap}.preview-help{padding:10px 12px}#pdfPreview{width:96vw;height:90vh}.environment-note{gap:5px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
     /* Mobile workspace: existing controls, same session and report actions. */
@@ -247,8 +266,8 @@
       #logoutButton{flex:0 0 auto;min-height:44px;font-size:13px}
       .tab-links{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid #d5dee6;padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));height:var(--phone-nav);gap:4px;box-shadow:0 -2px 12px rgba(15,36,68,.06)}
       .tab-links .tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:6px;border:0;border-radius:6px;font-size:12px;min-height:48px;color:var(--muted)}
-      .tab-links .tab.active{color:var(--navy);background:#e8eef5}
-      .tab-links .tab:disabled{opacity:.55}
+      .tab-links .tab.active{color:var(--navy);background:#e8eef5;border:1px solid #b9c9da}
+      .tab-links .tab:disabled{opacity:.8;cursor:not-allowed}
       .desktop-tab-label{display:none}.mobile-tab-icon,.mobile-tab-label{display:block}
       .form-grid,.filter-grid,.quick-fields,.rating-row{grid-template-columns:minmax(0,1fr)}
       .form-grid,.filter-grid{gap:14px}
@@ -257,7 +276,7 @@
       input:not([type=checkbox]),select,.rating-row select{min-height:48px;padding:10px 12px}
       button,button.secondary{min-height:44px;font-size:14px}
       .note,.section small,.legend{font-size:13px}
-      .section h2{font-size:16px}
+      .section h3{font-size:16px}
       .rating-row{gap:6px;padding:11px 0}
       .quick-fields button{grid-column:auto}
       .assessment-tools{padding:12px}
@@ -277,7 +296,7 @@
       #driveLink{display:block;padding:12px 0;font-size:13px}
       #pdfPreview{width:calc(100vw - 16px);height:85vh;height:85dvh;margin:auto}
       .preview-header{padding:12px}.preview-header button{min-height:44px}
-      .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:11px 8px}.stat .n{font-size:22px}.stat .label{font-size:11px}
+      .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.stat{padding:11px 9px}.stat .n{font-size:22px}.stat .label{font-size:12px}
       .table-wrap{overflow:visible;border:0}
       .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%;min-width:0}
       .table-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -291,8 +310,10 @@
       #registerRows td:last-child::before{display:none}
       #registerRows td[colspan]{display:block}
       #registerRows td a{display:block;text-align:center;border:1px solid var(--line);padding:12px;color:var(--navy);border-radius:5px;font-weight:700;font-size:14px}
-      #dMetrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      .directory-pane{padding:14px}
+      #dMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #dMetrics>div{padding:12px 14px}
+      #dMetrics>div:nth-child(odd){border-left:0}
+      #dMetrics>div:nth-child(n+3){border-top:1px solid var(--line)}
       #dStudents>div,#dStaffRows>div{align-items:flex-start!important}
       #dStudents>div>div{width:100%}
       #dStudents>div>div:last-child{display:flex;gap:8px;flex-wrap:wrap}
@@ -302,7 +323,7 @@
       #directoryView label:has(> #dConfirmed){padding:9px 0;line-height:22px}
       #login{margin:4vh auto}
       #login .content{padding:16px 20px 24px}
-      #login .bar{padding:20px 20px 0}
+      #login .bar{padding:14px 20px}
       footer{font-size:12px;margin-top:12px}
     }
     @media(max-width:360px){.app{padding:0 8px}.content,.register-card .content{padding:12px}.mobile-report-dock{gap:8px}.mobile-progress{font-size:11px}#mobileGenerate{padding:9px 10px;font-size:13px}}
@@ -332,6 +353,19 @@
     @media(min-width:1050px){.workspace-guide{margin-left:10px}}
     @media(max-width:700px){.workspace-guide{padding:8px;min-height:44px;font-size:13px}#staffIdentity{overflow-wrap:anywhere}}
     @media(max-width:360px){.workspace-guide{padding:6px;gap:5px;font-size:12px}.workspace-guide>svg{width:15px;height:15px}}
+    @media(min-width:701px) and (max-width:1049px){
+      .tabs{gap:6px;flex-wrap:wrap}
+      .tab-links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%;min-width:0}
+      #staffIdentity{flex:1 1 160px;order:0;margin:0!important;max-width:none;min-width:0}
+    }
+    @media(max-width:430px){
+      .tabs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+      #staffIdentity{grid-column:1/-1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+      .workspace-guide{justify-self:start;padding-left:0}
+      #logoutButton{justify-self:end}
+    }
+    @media(min-width:1050px){html:has(#sessionWarning:not([hidden])) .tabs{top:84px}}
+    @media(min-width:801px){html:has(#sessionWarning:not([hidden])) .aside{top:84px}}
     #sessionWarning{position:sticky;top:0;z-index:40;margin:0 auto;padding:10px 16px;max-width:1120px;background:#fff9ec;color:#69490d;border:1px solid #edcc91;font-size:14px;line-height:1.45}
     #sessionWarning[hidden]{display:none}
     html:has(#sessionWarning:not([hidden])){scroll-padding-top:90px}
@@ -431,7 +465,7 @@
 
       <div id="createView" class="layout">
         <section class="card" aria-label="Progress report form">
-          <div class="bar">Create progress report <span class="bar-sub">Student details &amp; assessment</span></div>
+          <h2 class="bar">Create progress report <span class="bar-sub">Student details &amp; assessment</span></h2>
           <div class="content">
             <div id="notice" class="alert" role="alert"></div>
             <div class="form-grid">
@@ -442,9 +476,9 @@
               <div class="field"><label for="group">Group / Days <span class="req">*</span></label><input id="group" maxlength="80" placeholder="e.g. C2 (86) - Fri" required></div>
               <div class="field"><label for="period">Reporting period <span class="req">*</span></label><input id="period" maxlength="70" value="Winter term" required></div>
             </div>
-            <div class="assessment-tools"><div><strong>Quick assessment</strong><p class="note">Apply a rating to unanswered fields only. Review each assessment before saving.</p></div><div class="quick-fields"><div class="field"><label for="quickRating">Rating</label><select id="quickRating"><option value="">Choose rating</option></select></div><div class="field"><label for="quickScope">Apply to</label><select id="quickScope"><option value="all">All assessments</option><option value="engagement">Student engagement</option><option value="language">Language development</option></select></div><button type="button" class="secondary" id="quickApply">Fill unanswered</button></div><p id="quickStatus" class="note" role="status" aria-live="polite"></p></div><div class="section"><h2>Student Engagement</h2><small id="engagementCount">0 of 5</small></div>
+            <div class="assessment-tools"><div><strong>Quick assessment</strong><p class="note">Apply a rating to unanswered fields only. Review each assessment before saving.</p></div><div class="quick-fields"><div class="field"><label for="quickRating">Rating</label><select id="quickRating"><option value="">Choose rating</option></select></div><div class="field"><label for="quickScope">Apply to</label><select id="quickScope"><option value="all">All assessments</option><option value="engagement">Student engagement</option><option value="language">Language development</option></select></div><button type="button" class="secondary" id="quickApply">Fill unanswered</button></div><p id="quickStatus" class="note" role="status" aria-live="polite"></p></div><div class="section"><h3>Student Engagement</h3><small id="engagementCount">0 of 5</small></div>
             <div id="engagement" class="grades"></div>
-            <div class="section"><h2>Language Development</h2><small id="languageCount">0 of 5</small></div>
+            <div class="section"><h3>Language Development</h3><small id="languageCount">0 of 5</small></div>
             <div id="language" class="grades"></div>
             <details class="legend" id="assessmentGuide"><summary>Assessment guidance · Guía de evaluación</summary>
               <p><strong>Exceeding Expectations:</strong> Supera las expectativas · El progreso es superior al esperado.</p>
@@ -463,8 +497,8 @@
           </div>
         </section>
         <aside class="card aside">
-          <div class="kicker">Report overview</div>
-          <h3 id="readyStatus">Complete the form</h3>
+          <h2>Report overview</h2>
+          <p id="readyStatus">Complete the form</p>
           <div class="info"><div class="label">Student</div><div class="value" id="summaryStudent">Not entered</div></div>
           <div class="info"><div class="label">Level &amp; date</div><div class="value" id="summaryDetails">C1 · 18/12/2026</div></div>
           <div class="info"><div class="label">Group / Days</div><div class="value" id="summaryGroup">Not entered</div></div>
@@ -484,7 +518,7 @@
       </div>
 
       <section id="registerView" class="card register-card" style="display:none" aria-label="Completed report register">
-        <div class="bar">Report register <span class="bar-sub">Completed reports</span></div>
+        <h2 class="bar">Report register <span class="bar-sub">Completed reports</span></h2>
         <div class="content">
           <p class="note">Search completed reports available to your account. Open saved PDFs in Google Drive.</p>
           <div id="registerNotice" class="alert" role="alert"></div>
@@ -517,7 +551,7 @@
     </div>
     <footer>Swift English School · Internal staff use · Student reports are confidential</footer>
   </main>
-  <script src="directory.js?v=3"></script>
+  <script src="directory.js?v=4"></script>
   <script>
     (function () {
       'use strict';
@@ -1106,7 +1140,7 @@
           if (/^https:\/\/drive\.google\.com\//.test(row.driveUrl)) {
             const a = document.createElement('a'); a.href = row.driveUrl;
             a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'textlink';
-            a.textContent = 'Open PDF'; a.title = row.fileName;
+            a.textContent = 'Open PDF'; a.title = row.fileName; a.setAttribute('aria-label', 'Open PDF for ' + row.student + ' (new tab)');
             td.appendChild(a);
           } else td.textContent = 'Link unavailable';
           tr.appendChild(td); tbody.appendChild(tr);
