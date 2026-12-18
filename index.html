@@ -386,7 +386,7 @@
     .assessment-overview-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
     #summaryCount{margin:0;font-variant-numeric:tabular-nums}
     #assessmentProgress{height:4px;margin:9px 0 13px}
-    #progressFill,#mobileFill{background:var(--navy);transition:width .24s cubic-bezier(.22,1,.36,1),background-color .2s ease}
+    #createView #progressFill,#createView #mobileFill{width:100%;background:var(--navy);transform:scaleX(var(--completion,0));transform-origin:left center;transition:transform .24s cubic-bezier(.22,1,.36,1),background-color .2s ease}
     #createView[data-assessments-complete="true"] #progressFill,#createView[data-assessments-complete="true"] #mobileFill{background:var(--green)}
     .assessment-map-group+.assessment-map-group{margin-top:11px}
     .assessment-map-label{display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:var(--navy);font-size:12px;font-weight:650;margin-bottom:6px}
@@ -476,7 +476,7 @@
 </head>
 <body>
   <header class="top"><div class="top-inner">
-    <img class="brand" src="logo.png" alt="Swift English School">
+    <img class="brand" src="logo.png" width="333" height="235" alt="Swift English School">
     <div class="brand-title"><h1>Swift English Reports</h1><p class="subtitle">Staff portal / Progress reporting</p></div><div class="header-meta">Staff reporting workspace</div>
   </div></header>
   <div id="sessionWarning" role="alert" hidden></div>
@@ -637,7 +637,19 @@
       const value = id => $(id).value.trim();
       const allAssessments = () => config.engagement.concat(config.language);
       const fmt = date => { const p = (date || '').split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : 'No date'; };
-      const message = (id, text) => { $(id).textContent = text; $(id).style.display = text ? 'block' : 'none'; };
+      // Compare against the live DOM: avoid redundant writes without retaining student data.
+      const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+      const setAttr = (node, key, text) => { if (node.getAttribute(key) !== text) node.setAttribute(key, text); };
+      const setData = (node, key, text) => { if (node.dataset[key] !== text) node.dataset[key] = text; };
+      const setDisplay = (node, display) => { if (node.style.display !== display) node.style.display = display; };
+      const message = (id, text) => { const node=$(id); setText(node,text); setDisplay(node,text ? 'block' : 'none'); };
+      function setCompletion(ratio) {
+        const value=String(ratio);
+        for (const id of ['progressFill','mobileFill']) {
+          const style=$(id).style;
+          if (style.getPropertyValue('--completion') !== value) style.setProperty('--completion',value);
+        }
+      }
       // Static GitHub Pages frontend, direct HTTPS POST to the existing Apps Script deployment.
       // This uses a simple text/plain request to avoid a CORS preflight. The browser
       // may still block the Apps Script response if Google does not permit CORS.
@@ -759,14 +771,14 @@
         closePreview();
         if (pdfUrl) URL.revokeObjectURL(pdfUrl);
         pdfUrl = null;
-        $('downloadLink').removeAttribute('href');
-        $('mobileOpenPdf').removeAttribute('href');
+        for (const id of ['downloadLink','mobileOpenPdf']) { const node=$(id); if(node.hasAttribute('href'))node.removeAttribute('href'); }
       }
       function closePreview() {
         const dialog=$('pdfPreview');
         if(dialog.open && typeof dialog.close==='function')dialog.close();
-        $('previewFrame').removeAttribute('src');
-        $('previewFilename').textContent='';
+        const frame=$('previewFrame');
+        if(frame.hasAttribute('src')) frame.removeAttribute('src');
+        setText($('previewFilename'),'');
       }
       function openPreview() {
         checkExpiry();
@@ -778,13 +790,13 @@
         $('previewFrame').src=pdfUrl;
         try{dialog.showModal();}catch(_){closePreview();message('notice','PDF preview could not open. Use Download PDF instead.');}
       }
-      function clearOutput() {
+      function clearOutput(updateMobile = true) {
         revokePdf();
-        $('result').style.display = 'none';
+        setDisplay($('result'),'none');
         reportSaveState = 'editing';
-        $('mobileGenerate').textContent='Generate PDF';
+        if(updateMobile) setText($('mobileGenerate'),'Generate PDF');
         message('savedWarning', '');
-        $('revisionButton').style.display = 'none';
+        setDisplay($('revisionButton'),'none');
       }
       function protectUnsaved(e) {
         e.preventDefault();
@@ -806,10 +818,10 @@
         submissionId = null;
         revisionRequested = false;
         setReportDirty(true);
-        clearOutput();
-        updateSummary();
+        clearOutput(false);
+        const issue=updateSummary();
         if ($('notice').dataset.kind==='validation') { message('notice',''); delete $('notice').dataset.kind; }
-        $('busyStatus').textContent = getReportIssue(collectReport()) ? 'Complete the required fields before saving.' : 'Ready to save.';
+        setText($('busyStatus'),issue ? 'Complete the required fields before saving.' : 'Ready to save.');
         saveDraft();
       }
       function setBusy(flag) {
@@ -954,22 +966,21 @@
             const complete=!!rating,next=issue?.id==='grade-'+item.key;
             const control=$('grade-'+item.key),row=control.parentElement,segment=$('map-'+item.key);
             if(complete)selected++;
-            control.classList.toggle('unset',!complete);
-            row.dataset.complete=String(complete);row.dataset.next=String(next);
-            segment.dataset.complete=String(complete);segment.dataset.next=String(next);
+            if(control.classList.contains('unset')===complete)control.classList.toggle('unset',!complete);
+            setData(row,'complete',String(complete));setData(row,'next',String(next));
+            setData(segment,'complete',String(complete));setData(segment,'next',String(next));
             const label=item.label+' — '+(complete?'Selected: '+rating:'Not selected');
-            segment.setAttribute('aria-label',label);segment.title=label;
+            setAttr(segment,'aria-label',label);if(segment.title!==label)segment.title=label;
           });
           const count=selected+' of '+items.length;
-          $(sectionId).textContent=count;$(mapId).textContent=count;
+          setText($(sectionId),count);setText($(mapId),count);
           done+=selected;total+=items.length;
         });
-        $('summaryCount').textContent=done+' of '+total;
-        $('mobileCount').textContent=done+' / '+total+' selected';
-        ['assessmentProgress','mobileProgress'].forEach(id=>{$(id).setAttribute('aria-valuemax',String(total));$(id).setAttribute('aria-valuenow',String(done));});
-        const width=(total?done/total*100:0)+'%';
-        $('progressFill').style.width=width;$('mobileFill').style.width=width;
-        $('createView').dataset.assessmentsComplete=String(total>0&&done===total);
+        setText($('summaryCount'),done+' of '+total);
+        setText($('mobileCount'),done+' / '+total+' selected');
+        ['assessmentProgress','mobileProgress'].forEach(id=>{setAttr($(id),'aria-valuemax',String(total));setAttr($(id),'aria-valuenow',String(done));});
+        setCompletion(total?done/total:0);
+        setData($('createView'),'assessmentsComplete',String(total>0&&done===total));
         const state=busy?'saving':reportSaveState!=='editing'?reportSaveState:issue?'incomplete':'ready';
         const feedback={
           incomplete:['Complete the form',issue?'Next: '+issue.label+'.':'Review the report details.'],
@@ -980,18 +991,20 @@
           warning:['Report saved — check warning','Read the message below before continuing.'],
           retry:['Save not confirmed','Review the message before retrying.']
         }[state];
-        $('createView').dataset.workspaceState=state;
-        if($('readyStatus').textContent!==feedback[0])$('readyStatus').textContent=feedback[0];
-        if($('workspaceHint').textContent!==feedback[1])$('workspaceHint').textContent=feedback[1];
-        $('workspaceNext').hidden=!issue||busy;
-        $('mobileGenerate').textContent=busy?'Saving…':$('result').style.display==='block'?'View saved PDF':issue?'Review next field':'Generate PDF';
+        setData($('createView'),'workspaceState',state);
+        setText($('readyStatus'),feedback[0]);
+        setText($('workspaceHint'),feedback[1]);
+        const hideNext=!issue||busy;
+        if($('workspaceNext').hidden!==hideNext)$('workspaceNext').hidden=hideNext;
+        setText($('mobileGenerate'),busy?'Saving…':$('result').style.display==='block'?'View saved PDF':issue?'Review next field':'Generate PDF');
+        return issue;
       }
       function updateSummary() {
         const report=collectReport();
-        $('summaryStudent').textContent=report.student||'Not entered';
-        $('summaryDetails').textContent=`${report.level} · ${fmt(report.date)}`;
-        $('summaryGroup').textContent=report.group||'Not entered';
-        renderWorkspaceFeedback(report);
+        setText($('summaryStudent'),report.student||'Not entered');
+        setText($('summaryDetails'),`${report.level} · ${fmt(report.date)}`);
+        setText($('summaryGroup'),report.group||'Not entered');
+        return renderWorkspaceFeedback(report);
       }
       function saveDraft() { /* Confidential student data stays in memory only. */ }
       function deleteDraft() { try { sessionStorage.removeItem(draftKey); } catch (_) {} }
@@ -1018,8 +1031,8 @@
         $('driveLink').removeAttribute('href');
         ['notice','registerNotice','savedWarning'].forEach(id => message(id,''));
         $('registerBusy').textContent = ''; $('busyStatus').textContent = 'All ten assessments are required.';
-        $('progressFill').style.width = '0%';
-        $('mobileCount').textContent='0 / 10 selected';$('mobileFill').style.width='0%';$('mobileProgress').setAttribute('aria-valuenow','0');
+        setCompletion(0);
+        $('mobileCount').textContent='0 / 10 selected';$('mobileProgress').setAttribute('aria-valuenow','0');
         $('assessmentProgress').setAttribute('aria-valuenow','0');
         $('mapEngagement').replaceChildren();$('mapLanguage').replaceChildren();
         $('mapEngagementCount').textContent='';$('mapLanguageCount').textContent='';
