@@ -421,7 +421,17 @@
     @media(min-width:801px){#createView .aside{max-height:calc(100vh - 26px);max-height:calc(100dvh - 26px);overflow-y:auto;scrollbar-width:thin}html:has(#sessionWarning:not([hidden])) #createView .aside{max-height:calc(100vh - 98px);max-height:calc(100dvh - 98px)}}
     @media(max-width:800px){.assessment-map-grid .assessment-segment{min-height:44px}.assessment-map-grid{gap:6px}}
     @media(prefers-reduced-motion:reduce){#createView *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-  </style>
+  /* Swift motion v1.1 — keep forms, navigation and progress truthful. */
+:root{--swift-motion-feedback:100ms;--swift-motion-state:160ms;--swift-motion-menu:180ms;--swift-motion-entrance:220ms;--swift-motion-ease:cubic-bezier(.16,1,.3,1)}
+.tab:active:not(:disabled),.actions button:active:not(:disabled),.assessment-segment:active:not(:disabled){outline:2px solid currentColor;outline-offset:-3px}
+#registerView[aria-busy=true] #registerBusy{font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ .tab,.assessment-segment,.quick-fields button,.actions button{transition:background-color var(--swift-motion-state) var(--swift-motion-ease),border-color var(--swift-motion-state) var(--swift-motion-ease),color var(--swift-motion-feedback) var(--swift-motion-ease)}
+ .progress .fill,#mobileFill{transition:width var(--swift-motion-state) var(--swift-motion-ease),background-color var(--swift-motion-state) var(--swift-motion-ease)}
+}
+@media(prefers-reduced-motion:reduce){.tab,.assessment-segment,.quick-fields button,.actions button,.progress .fill,#mobileFill{transition:none!important}}
+@media(forced-colors:active){.tab.active,.assessment-segment[data-next=true],.assessment-segment[data-complete=true]{outline:2px solid Highlight;outline-offset:-2px}}
+</style>
   <script>
     (function installUI(win,doc,nav){
   let pending=null, installed=false, busy=false, ready=false;
